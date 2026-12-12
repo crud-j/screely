@@ -92,12 +92,41 @@ test("keeps the gallery inside a phone viewport", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("6 / 6");
   await page.getByRole("button", { name: "Close preview" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("shows static footer artwork when reduced motion is enabled", async ({
+  page,
+}) => {
+  const staticUrl = "/assets/screely-autumn-footer-still.webp";
+  const animatedUrl = "/assets/screely-autumn-footer-bg.gif";
+  const imageRequests: string[] = [];
+  page.on("request", (request) => {
+    imageRequests.push(new URL(request.url()).pathname);
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const stillResponse = page.waitForResponse((response) =>
+    response.url().endsWith(staticUrl),
+  );
+  await page.goto("/", { waitUntil: "load" });
+  expect((await stillResponse).ok()).toBe(true);
+
   const art = page.locator("footer > [aria-hidden=true]");
+  await expect(art).toBeVisible();
   await expect(art).toHaveCSS(
     "background-image",
-    /screely-autumn-footer-bg\.gif/,
+    `url("${new URL(staticUrl, page.url())}")`,
   );
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(art).toBeHidden();
+  expect(imageRequests).not.toContain(animatedUrl);
   await expect(page.getByRole("link", { name: "Browse apps" })).toBeVisible();
+
+  const animatedResponse = page.waitForResponse((response) =>
+    response.url().endsWith(animatedUrl),
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect((await animatedResponse).ok()).toBe(true);
+  await expect(art).toBeVisible();
+  await expect(art).toHaveCSS(
+    "background-image",
+    `url("${new URL(animatedUrl, page.url())}")`,
+  );
 });

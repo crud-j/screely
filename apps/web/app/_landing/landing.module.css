@@ -598,14 +598,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero::before,
-  .hero::after,
-  .art {
+  .hero::after {
     display: none;
   }
-  .links {
-    position: static;
-    padding: 30px var(--gutter);
-    background: #f8ecda;
-    justify-content: space-evenly;
+  .art {
+    background-image: url("/assets/screely-autumn-footer-still.webp");
   }
 }
