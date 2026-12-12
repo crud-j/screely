@@ -6,4 +6,15 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "binding": "ASSETS", "directory": ".open-next/assets" },
   "observability": { "enabled": true },
+  "env": {
+    "staging": {
+      "name": "screely-web-staging",
+      "workers_dev": true,
+      "vars": {
+        "SUPABASE_URL": "https://cqyubceblwtyquvwyxdx.supabase.co",
+        "SCREELY_API_URL": "https://screely-api-staging.screely-staging.workers.dev",
+      },
+      "secrets": { "required": ["SUPABASE_PUBLISHABLE_KEY"] },
+    },
+  },
 }
