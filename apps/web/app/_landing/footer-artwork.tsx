@@ -30,7 +30,7 @@ export function FooterArtwork() {
     <div className={styles.art} aria-hidden="true">
       {shouldPlay && (
         <video
-          src="/assets/screely-autumn-breeze-sway.mp4"
+          src="/footer-artwork/video"
           poster="/assets/screely-autumn-footer-still.webp"
           width={1280}
           height={480}

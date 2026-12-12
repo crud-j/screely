@@ -96,6 +96,7 @@ test("keeps the gallery inside a phone viewport", async ({ page }) => {
 
 test("plays the footer video only when motion is enabled", async ({ page }) => {
   const staticUrl = "/assets/screely-autumn-footer-still.webp";
+  const videoRoute = "/footer-artwork/video";
   const animatedUrl = "/assets/screely-autumn-breeze-sway.mp4";
   const assetRequests: string[] = [];
   page.on("request", (request) => {
@@ -116,11 +117,15 @@ test("plays the footer video only when motion is enabled", async ({ page }) => {
     `url("${new URL(staticUrl, page.url())}")`,
   );
   await expect(video).toHaveCount(0);
+  expect(assetRequests).not.toContain(videoRoute);
   expect(assetRequests).not.toContain(animatedUrl);
   await expect(page.getByRole("link", { name: "Browse apps" })).toBeVisible();
 
-  const animatedResponse = page.waitForResponse((response) =>
-    response.url().endsWith(animatedUrl),
+  const animatedResponse = page.waitForResponse(
+    (response) =>
+      response.ok() &&
+      (response.url().endsWith(videoRoute) ||
+        response.url().endsWith(animatedUrl)),
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await art.scrollIntoViewIfNeeded();
