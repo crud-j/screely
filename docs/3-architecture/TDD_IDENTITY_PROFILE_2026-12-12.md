@@ -1,6 +1,6 @@
 # Identity and profile technical design
 
-**Created:** 2026-12-12 15:15 (Asia/Manila) · **Last updated:** 2026-12-12 15:15 (Asia/Manila)
+**Created:** 2026-12-12 15:15 (Asia/Manila) · **Last updated:** 2026-12-12 17:34 (Asia/Manila)
 
 **Status:** Accepted by the maintainer for the first Phase 1 flow.
 
@@ -31,6 +31,14 @@ Apply Alembic to the isolated local Supabase database first. Deployments that en
 ## Test and evidence
 
 Verify the local Auth sign-in and actual Worker profile response with a disposable local account. Check rejected unauthenticated requests, owner visibility, client role-write restrictions, and migration graph loading. Record verified results in the associated Phase 1 change record.
+
+## Session persistence follow-up
+
+The maintainer requested a profile that survives a browser refresh and requires sign-in again after logout. The sign-in action stores the Supabase token pair in host-only, Secure, HttpOnly, SameSite=Lax cookies and redirects to `/profile`. The profile is rendered from a fresh request to the existing owner-only API. The access cookie expires shortly before its token. When only the refresh cookie remains, a no-store route exchanges it with Supabase, rotates both cookies, and returns the browser to the profile. The refresh cookie has a 30-day lifetime per rotation.
+
+The sign-out action clears both cookies and attempts Supabase logout for the current session. On an expired access token it uses the refresh token to identify the session. If Auth is temporarily unavailable, the browser session still ends. An already issued Supabase JWT can remain valid until expiry. The profile page returns callers with missing or rejected credentials to sign-in and never renders a profile on an upstream error. No database migration is required. Roll back by restoring the previous web Worker version.
+
+Extend the existing identity browser test to verify an anonymous profile request, profile reload, refresh-token rotation, logout, and a second attempt to open the profile. Verify the logout refresh token is rejected and preserve the existing cross-account checks. [QA checklist](../08-testing/IDENTITY_PROFILE_QA_2026-12-12.md).
 
 ## Decision log
 

@@ -23,3 +23,5 @@ The numbered directories follow the architecture's documentation structure. The 
 The [staging identity rollout record](12-change-records/2026-12-12_1717_staging-identity.md) covers the foundation merge, deployed Worker versions, and two-account browser verification.
 
 The [identity CI record](12-change-records/2026-12-12_1726_identity-ci.md) covers the automated Supabase sign-in and profile-isolation check in GitHub Actions.
+
+The [persistent identity session record](12-change-records/2026-12-12_1750_identity-session.md) covers profile refresh, session renewal, sign-out, and browser verification.

@@ -7,8 +7,12 @@ export default function Home() {
       <p className="text-lg text-slate-600">
         Application discovery and design references.
       </p>
-      <Link href="/sign-in" className="w-fit font-medium underline">
-        Sign in
+      <Link
+        href="/profile"
+        prefetch={false}
+        className="w-fit font-medium underline"
+      >
+        Your profile
       </Link>
     </main>
   );
