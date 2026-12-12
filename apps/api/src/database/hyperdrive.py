@@ -1,7 +1,8 @@
+import asyncio
 from typing import Protocol
 
 from pg8000 import dbapi  # type: ignore[import-untyped]
-from sqlalchemy import URL, create_engine, text
+from sqlalchemy import URL, Engine, create_engine, text
 from sqlalchemy.pool import NullPool
 
 
@@ -18,7 +19,10 @@ class HyperdriveBinding(Protocol):
     def database(self) -> str: ...
 
 
-def check_database(binding: HyperdriveBinding) -> bool:
+database_lock = asyncio.Lock()
+
+
+def database_engine(binding: HyperdriveBinding) -> Engine:
     url = URL.create(
         "postgresql+pg8000",
         username=binding.user,
@@ -28,13 +32,17 @@ def check_database(binding: HyperdriveBinding) -> bool:
         database=binding.database,
     )
     # Hyperdrive manages TLS to the origin and pools connections at the edge.
-    engine = create_engine(
+    return create_engine(
         url,
         module=dbapi,
         poolclass=NullPool,
         connect_args={"ssl_context": False, "timeout": 5},
         hide_parameters=True,
     )
+
+
+def check_database(binding: HyperdriveBinding) -> bool:
+    engine = database_engine(binding)
     try:
         with engine.connect() as connection:
             return connection.execute(text("SELECT 1")).scalar_one() == 1

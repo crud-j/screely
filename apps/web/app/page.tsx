@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center gap-4 px-6 py-16">
@@ -5,6 +7,9 @@ export default function Home() {
       <p className="text-lg text-slate-600">
         Application discovery and design references.
       </p>
+      <Link href="/sign-in" className="w-fit font-medium underline">
+        Sign in
+      </Link>
     </main>
   );
 }

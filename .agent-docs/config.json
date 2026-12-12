@@ -26,7 +26,11 @@
     "implementation-reports": "docs/12-change-records",
     "figures": "docs/figures"
   },
-  "templates": {},
+  "templates": {
+    "technical-design": "standard",
+    "qa-checklist": "standard",
+    "change": "standard"
+  },
   "requiredDocuments": [
     "docs/README.md",
     "docs/01-project/development.md",
