@@ -39,3 +39,5 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Developer profiles and submissions design](3-architecture/TDD_DEVELOPER_SUBMISSIONS_2026-12-12.md) · [Submission QA](08-testing/DEVELOPER_SUBMISSIONS_QA_2026-12-12.md).
 
 [Developer profiles and submission verification](12-change-records/2026-12-12_2143_developer-submissions.md).
+
+[Staging developer submissions rollout](12-change-records/2026-12-12_2154_staging-developer-submissions.md) covers the migration, Worker versions, two-account review and cleanup.
