@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { readSession } from "./_identity/session";
 import { seo } from "./_server/seo";
+import { FooterArtwork } from "./_landing/footer-artwork";
 import { Gallery } from "./_landing/gallery";
 import styles from "./_landing/landing.module.css";
 
@@ -168,7 +169,7 @@ export default async function Home() {
             </Link>
           </nav>
         </div>
-        <div className={styles.art} aria-hidden="true" />
+        <FooterArtwork />
         <div className={styles.credits}>
           <span>© {new Date().getFullYear()} Screely</span>
           <span>
