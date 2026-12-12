@@ -1,12 +1,8 @@
-from collections.abc import Iterator
-from contextlib import contextmanager
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
-
-from database.hyperdrive import HyperdriveBinding, database_engine
 
 PAGE_SIZE = 20
 
@@ -45,17 +41,6 @@ class AppPage(BaseModel):
     items: list[AppSummary]
     page: int
     has_more: bool
-
-
-@contextmanager
-def catalog_connection(binding: HyperdriveBinding) -> Iterator[Connection]:
-    engine = database_engine(binding)
-    try:
-        with engine.begin() as connection:
-            connection.execute(text("SET LOCAL ROLE screely_catalog_reader"))
-            yield connection
-    finally:
-        engine.dispose()
 
 
 def list_apps(

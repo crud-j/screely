@@ -4,11 +4,12 @@ from collections.abc import AsyncIterator
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import database_available, database_lock
-from modules.catalog.apps import AppDetail, AppPage, catalog_connection, find_app, list_apps
+from database.hyperdrive import transaction
+from modules.catalog.apps import AppDetail, AppPage, find_app, list_apps
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/apps", tags=["apps"])
@@ -19,13 +20,13 @@ slug_pattern = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 async def open_catalog(request: Request) -> AsyncIterator[Connection]:
     binding = getattr(request.scope.get("env"), "HYPERDRIVE", None)
     unavailable = HTTPException(503, "Catalog unavailable.", headers=no_store)
-    if binding is None or not await database_available():
+    if binding is None:
         raise unavailable
 
     try:
-        async with database_lock:
-            with catalog_connection(binding) as connection:
-                yield connection
+        async with transaction(binding) as connection:
+            connection.execute(text("SET LOCAL ROLE screely_catalog_reader"))
+            yield connection
     except (SQLAlchemyError, OSError, ValueError) as error:
         logger.warning("Catalog database request failed (%s)", type(error).__name__)
         raise unavailable from error

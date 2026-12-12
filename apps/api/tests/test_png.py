@@ -6,20 +6,21 @@ import pytest
 from modules.media.png import SIGNATURE, chunk, encode, normalize
 
 
-def test_thumbnail_and_metadata_removal() -> None:
-    original = encode(400, 2, 3, (b"\0" + b"\x11\x33\x55" * 400) * 2)
+def test_small_image_reuses_clean_png() -> None:
+    original = encode(320, 2, 3, (b"\0" + b"\x11\x33\x55" * 320) * 2)
     data = original[:33] + chunk(b"tEXt", b"location\0private") + original[33:]
     w, h, clean, thumb = normalize(data)
-    assert (w, h) == (400, 2)
+    assert (w, h) == (320, 2)
     assert b"private" not in clean
-    assert normalize(thumb)[:2] == (200, 1)
-    assert thumb == encode(200, 1, 3, b"\0" + b"\x11\x33\x55" * 200)
+    assert thumb is clean
+    assert clean == original
 
 
 @pytest.mark.parametrize("mode", range(5))
 def test_png_filter(mode: int) -> None:
-    raw = bytes([mode]) + bytes(321 * 4)
-    assert normalize(encode(321, 1, 4, raw))[3] == encode(161, 1, 4, b"\0" * 645)
+    raw = bytes([mode]) + bytes(320 * 4)
+    frame = encode(320, 1, 4, raw)
+    assert normalize(frame)[3] == frame
 
 
 def test_rejects_invalid_files() -> None:

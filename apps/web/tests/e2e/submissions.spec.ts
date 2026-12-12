@@ -64,6 +64,18 @@ test("a developer revises a rejected app before independent approval", async ({
   const reviewer = await browser.newPage();
   try {
     expect((await request.get(api + "/api/v1/submissions")).status()).toBe(401);
+    // Issue simultaneous requests directly so web retries cannot mask a busy API.
+    const paths = [
+      "/api/v1/apps",
+      "/api/v1/terms",
+      "/api/v1/sitemap",
+      "/health/ready",
+      "/api/v1/collections",
+    ];
+    const burst = await Promise.all(
+      paths.map((path) => request.get(api + path)),
+    );
+    for (const result of burst) expect(result.status(), result.url()).toBe(200);
     const owner = await account(page);
     await page.goto("/submit");
     await expect(
@@ -132,13 +144,16 @@ test("a developer revises a rejected app before independent approval", async ({
     await page.getByRole("link", { name: "Manage screenshots" }).click();
     await expect(page).toHaveURL(/\/dashboard\/developer\/screenshots\?app=/);
     const mediaPage = page.url();
+    const demo = await browser.newPage({
+      viewport: { width: 640, height: 360 },
+    });
+    await demo.setContent("<h1>QA Notebook</h1><p>Works offline.</p>");
+    const capture = await demo.screenshot();
+    await demo.close();
     await page.getByLabel("Screenshot PNG").setInputFiles({
       name: "screen.png",
       mimeType: "image/png",
-      buffer: Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAZAAAAADCAIAAAAyWM7CAAAAKUlEQVR4Xu3UQQkAAAgAMTvZyU62NYAFFAZ7XYCLrAZ4IXYCuMmwgDcGWfWarObd9ikAAAAASUVORK5CYII=",
-        "base64",
-      ),
+      buffer: capture,
     });
     await page.getByLabel("Alternative text").fill("Notebook on desktop");
     await page.getByLabel("Source").fill("Studio QA");
@@ -151,7 +166,7 @@ test("a developer revises a rejected app before independent approval", async ({
     expect((await request.get(src)).status()).toBe(404);
     await expect
       .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBe(200);
+      .toBe(320);
     await page.getByRole("button", { name: "Make primary" }).click();
     await expect(page.getByText(/· Primary/)).toBeVisible();
     await reviewer.goto("/admin/publication");
@@ -162,7 +177,9 @@ test("a developer revises a rejected app before independent approval", async ({
     await expect(
       reviewer.getByRole("button", { name: "Approve screenshot" }),
     ).toHaveCount(0);
-    expect((await request.get(src)).status()).toBe(200);
+    const original = await request.get(src);
+    expect(original.status()).toBe(200);
+    expect((await original.body()).readUInt32BE(16)).toBe(640);
     await page.goto(
       "/apps?q=notebook&category=productivity&tag=offline&platform=web&sort=recent",
     );

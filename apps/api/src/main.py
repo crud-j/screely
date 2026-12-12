@@ -3,9 +3,10 @@ from typing import Literal
 
 from fastapi import FastAPI, Request, Response, status
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import check_database, database_lock
+from database.hyperdrive import transaction
 from modules.catalog.routes import router as catalog_router
 from modules.developers.routes import router as developers_router
 from modules.discovery.routes import router as discovery_router
@@ -39,10 +40,10 @@ async def readiness(request: Request, response: Response) -> Health:
     response.headers["Cache-Control"] = "no-store"
     env = request.scope.get("env")
     binding = getattr(env, "HYPERDRIVE", None)
-    if binding is not None and not database_lock.locked():
+    if binding is not None:
         try:
-            async with database_lock:
-                if check_database(binding):
+            async with transaction(binding) as db:
+                if db.scalar(text("SELECT 1")) == 1:
                     return Health(status="ok")
         except (SQLAlchemyError, OSError, ValueError):
             logger.warning("Database readiness probe failed")

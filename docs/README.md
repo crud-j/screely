@@ -49,3 +49,5 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Phase 2 discovery implementation and verification](12-change-records/2026-12-12_2229_discovery.md).
 
 [Phase 2 discovery staging rollout](12-change-records/2026-12-12_2250_staging-discovery.md) covers private R2, Worker versions and hosted checks.
+
+[Phase 2 Worker reliability](12-change-records/2026-12-12_2309_worker-reliability.md) documents the CPU and concurrency fixes.
