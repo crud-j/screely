@@ -10,6 +10,14 @@ Run schema migrations from a trusted host using a separate direct database crede
 
 ## Staging
 
-From `apps/api`, run `uv run --locked pywrangler deploy --env staging`. The named environment binds `HYPERDRIVE` to `screely-staging-postgres`. Its dedicated Supabase login can connect to the database and has no application table grants. Hyperdrive uses TLS to the direct database origin and has query caching disabled.
+Apply the identity Alembic revisions before deploying the API. Using the migration role, grant the Hyperdrive login permission to switch to the read-only profile role within a transaction.
+
+```sql
+GRANT screely_profile_reader TO screely_staging_worker WITH INHERIT FALSE, SET TRUE;
+```
+
+The staging environment binds `HYPERDRIVE` to `screely-staging-postgres`, which connects directly to Supabase over TLS with query caching disabled. The Hyperdrive login has no direct table grants. The profile repository switches roles and sets the verified user ID for the duration of each profile transaction.
+
+Set the staging Supabase publishable key with `pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY --env staging` from `apps/api`. The staging Supabase URL is set in Wrangler. From the same directory, run `uv run --locked pywrangler deploy --env staging`.
 
 The hosted readiness check should return HTTP 200 with `{"status":"ok"}` and `Cache-Control: no-store`. [Staging API readiness](https://screely-api-staging.screely-staging.workers.dev/health/ready).
