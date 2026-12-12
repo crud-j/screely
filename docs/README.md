@@ -53,3 +53,7 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Phase 2 Worker reliability](12-change-records/2026-12-12_2309_worker-reliability.md) documents the CPU and concurrency fixes.
 
 [Worker staging verification](12-change-records/2026-12-12_2330_staging-worker-verification.md) covers the reliability regression and both browser runs.
+
+[Screely landing page](12-change-records/2026-12-12_2357_landing-page.md) covers the homepage gallery and its verification.
+
+[Landing page staging release](12-change-records/2026-12-13_0033_landing-release.md) records architecture alignment, browser checks and rollback for PR #7.

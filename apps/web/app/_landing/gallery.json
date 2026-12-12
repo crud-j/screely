@@ -1,0 +1,372 @@
+[
+  {
+    "title": "Duolingo: Learn Languages",
+    "category": "Education",
+    "developer": "Duolingo",
+    "ratings": 5685452,
+    "rating": 4.7,
+    "store": "https://apps.apple.com/us/app/duolingo-learn-languages/id570060128",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/56/e6/1a/56e61afe-0b13-d69b-40ce-923490b11db2/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/d3/07/93/d307939e-2439-5535-e258-c56e6fd05a56/01__U00281_U0029.jpg/600x1300bb.webp",
+        "alt": "Language courses with country flags"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2a/b8/98/2ab89876-ed27-710e-47fd-6201c14004e3/V2_iOS6.5_02.jpg/600x1300bb.webp",
+        "alt": "Picture choices for a vocabulary exercise"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f1/f5/09/f1f50980-9d40-18e4-05aa-9971c0026737/V2_iOS6.5_03.jpg/600x1300bb.webp",
+        "alt": "Chess puzzle with a highlighted move"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/16/46/cc/1646ccc8-12da-bc06-b3ea-29ab8ae23dcb/V2_iOS6.5_04.jpg/600x1300bb.webp",
+        "alt": "Word tiles for building a translation"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/86/c6/b0/86c6b0da-246f-64fe-e75d-b58f200da70e/V2_iOS6.5_05.jpg/600x1300bb.webp",
+        "alt": "Conversation practice in a cafe"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f9/00/42/f9004260-a6a4-e7aa-065d-0e769c649da0/V2_iOS6.5_06.jpg/600x1300bb.webp",
+        "alt": "Three-day learning streak calendar"
+      }
+    ],
+    "featured": true,
+    "keywords": "Languages, learning, green, white, lessons, chess"
+  },
+  {
+    "title": "Things 3",
+    "category": "Productivity",
+    "developer": "Cultured Code GmbH & Co. KG",
+    "ratings": 28182,
+    "rating": 4.8,
+    "store": "https://apps.apple.com/us/app/things-3/id904237743",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/30/b3/63/30b363b8-9d02-7edd-6d72-4a6d88f8560e/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/dd/90/f1/dd90f12b-031e-3d72-cb97-b8e49620662c/iPhone_14_Pro_Max_-_1.png/600x1300bb.webp",
+        "alt": "Inbox, projects and task lists"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/2e/6d/72/2e6d725b-c69b-23bf-a1d4-56ff00a0983c/iPhone_14_Pro_Max_-_2.png/600x1300bb.webp",
+        "alt": "Today view with calendar events and tasks"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/83/b6/6c/83b66cba-31d3-b2b1-3725-b0b8d962d26d/iPhone_14_Pro_Max_-_3.png/600x1300bb.webp",
+        "alt": "Upcoming tasks grouped by date"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/14/15/7c/14157c4e-f416-c285-7bb4-4c57ec0aff50/iPhone_14_Pro_Max_-_4.png/600x1300bb.webp",
+        "alt": "New task editor with keyboard"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/2e/2c/61/2e2c61f0-f3f0-10b0-2a97-77d1585ad50a/iPhone_14_Pro_Max_-_5.png/600x1300bb.webp",
+        "alt": "Project checklist and progress indicator"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e3/5a/2c/e35a2c50-7057-15af-d59f-d63459991144/iPhone_14_Pro_Max_-_6.png/600x1300bb.webp",
+        "alt": "Task notes with formatted text"
+      }
+    ],
+    "featured": true,
+    "keywords": "Tasks, to-do list, calendar, blue, white"
+  },
+  {
+    "title": "Flighty – Live Flight Tracker",
+    "category": "Travel",
+    "developer": "Flighty LLC",
+    "ratings": 167602,
+    "rating": 4.8,
+    "store": "https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/66/07/c5/6607c5be-eac3-9a8c-b97c-d176d2de6652/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/73/c7/1b/73c71b57-d8dc-d185-c8f7-0c02a3cfed0b/Passport_2026_Promo_1.png/600x1300bb.webp",
+        "alt": "Flight passport with yearly travel statistics"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/15/98/3e/15983eff-63cf-85de-0e77-e5f3deb4dcb6/Title_6.png/600x1300bb.webp",
+        "alt": "Aircraft above a night map"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/9d/fe/aa9dfea2-1574-504f-8d8a-7cf6c1fb2dfa/Title_2.png/600x1300bb.webp",
+        "alt": "Flight list below a globe"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a8/7a/cb/a87acb0b-4029-7412-7f3f-650e1b22b148/Live_Activities.png/600x1300bb.webp",
+        "alt": "Live flight status on the lock screen"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e8/f3/1d/e8f31d04-f1b4-da31-2f00-ab694b82a5b2/Where_U0027s_My_Plane.png/600x1300bb.webp",
+        "alt": "Inbound aircraft route on a weather map"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/75/cc/5d75cca4-6a45-7335-d31f-542a0b50c135/ATC_Notices.png/600x1300bb.webp",
+        "alt": "Air traffic delay alert"
+      }
+    ],
+    "featured": true,
+    "keywords": "Flight tracker, maps, purple, dark"
+  },
+  {
+    "title": "Headspace: Sleep & Meditation",
+    "category": "Mindfulness",
+    "developer": "Headspace Inc.",
+    "ratings": 973690,
+    "rating": 4.8,
+    "store": "https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/58/95/30/5895300c-2084-80cc-5a57-d237c9b06ba8/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a6/6a/34/a66a34be-23c7-04d3-14b9-f37278ac89e3/1.png/600x1300bb.webp",
+        "alt": "Orange mascot on a yellow background"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/41/75/02/4175024b-516c-40d9-5527-f662e0fc47eb/2.png/600x1300bb.webp",
+        "alt": "Meditation and sleep topic tiles"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/04/b9/d1/04b9d1fb-4e5a-c2d5-6d48-678469d46bad/3.png/600x1300bb.webp",
+        "alt": "Guided exercise for anxiety"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8d/9c/a9/8d9ca98c-46ee-587f-1cef-de6298093e0e/4.png/600x1300bb.webp",
+        "alt": "Sleep audio with a duration selector"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/97/d8/6d/97d86df2-e7b7-9e8f-b04b-e3b4a78f90f0/5.png/600x1300bb.webp",
+        "alt": "Focused listening session"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/a2/ae/fc/a2aefc1f-b550-651d-054f-f45f9641b12f/6.png/600x1300bb.webp",
+        "alt": "Colorful meditation recommendations"
+      }
+    ],
+    "featured": true,
+    "keywords": "Sleep, meditation, mental health, orange, yellow"
+  },
+  {
+    "title": "Halide Mark III - Pro Camera",
+    "category": "Photo & Video",
+    "developer": "Lux Optics Incorporated",
+    "ratings": 13773,
+    "rating": 4.4,
+    "store": "https://apps.apple.com/us/app/halide-mark-iii-pro-camera/id885697368",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/98/d8/8d/98d88dff-e074-a681-f75b-99fe73496b2b/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1c/36/f1/1c36f166-d25e-8f5e-b3ad-62cd13a81d80/screenshots.1.png/600x1300bb.webp",
+        "alt": "Portraits in the photo gallery"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/df/99/d7/df99d75f-bef6-e912-c35b-c5ea8fa425ba/screenshots.2.png/600x1300bb.webp",
+        "alt": "Photo review and editing tools"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/93/8d/7d/938d7d90-3ce3-7a44-94c1-2f58d721669d/screenshots.3.png/600x1300bb.webp",
+        "alt": "Camera viewfinder and exposure controls"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/46/85/bf/4685bf0c-fd7c-ab38-8c23-ae37e68e2136/screenshots.4.png/600x1300bb.webp",
+        "alt": "Portrait with a one-tap edit"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c5/89/c1/c589c1ed-5080-fe05-2e1a-ddff1479e5ae/screenshots.5.png/600x1300bb.webp",
+        "alt": "Monochrome architectural photo preview"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b3/9d/8a/b39d8ac6-b455-5a0d-b8a6-b407aad52c2b/screenshots.6.png/600x1300bb.webp",
+        "alt": "Yellow flower in macro mode"
+      }
+    ],
+    "featured": true,
+    "keywords": "Camera, photography, black, dark"
+  },
+  {
+    "title": "Gentler Streak Workout Tracker",
+    "category": "Health & Fitness",
+    "developer": "Gentler Stories LLC",
+    "ratings": 8941,
+    "rating": 4.7,
+    "store": "https://apps.apple.com/us/app/gentler-streak-workout-tracker/id1576857102",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e4/3c/e4/e43ce4fe-030c-7f1b-af6e-571c3fdff9a4/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f6/63/30/f66330b7-70f0-94d8-b1bf-a8594d5abab2/product_page_alt_1_iphone_1@3x.png/600x1300bb.webp",
+        "alt": "Activity chart and workout guidance"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6c/56/a8/6c56a889-f5f4-fa26-7cca-39921f1a65a4/product_page_alt_1_iphone_2@3x.png/600x1300bb.webp",
+        "alt": "Workout progress on two watches"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a4/c8/0f/a4c80f91-64c5-65b9-c17f-b538800ed74f/product_page_alt_1_iphone_3@3x.png/600x1300bb.webp",
+        "alt": "Daily wellbeing summary"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/67/2e/5c/672e5c78-1ad5-c949-5ffd-4735c94b2f63/product_page_alt_1_iphone_4@3x.png/600x1300bb.webp",
+        "alt": "Sleep report with a bar chart"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/25/b5/10/25b510e2-28c7-9f43-66a3-59b527ae9969/product_page_alt_1_iphone_5@3x.png/600x1300bb.webp",
+        "alt": "Daily step count on an orange dial"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/58/09/df/5809df66-4f24-5b8b-244a-b4b54b5b40f1/product_page_alt_1_iphone_6@3x.png/600x1300bb.webp",
+        "alt": "Activity trend line with workout advice"
+      }
+    ],
+    "featured": true,
+    "keywords": "Exercise, workouts, orange, white"
+  },
+  {
+    "title": "Finch: Self-Care Pet",
+    "category": "Health & Fitness",
+    "developer": "Finch Care Public Benefit Corporation",
+    "ratings": 784816,
+    "rating": 4.9,
+    "store": "https://apps.apple.com/us/app/finch-self-care-pet/id1528595748",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0b/98/e0/0b98e0ff-3957-93e3-1cef-fc3f0342baf9/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6f/a9/fe/6fa9feb6-41c9-7c26-0f5c-296558c9f0f1/iPhone_social_large_01.jpg/600x1300bb.webp",
+        "alt": "Two self-care pets under a tree"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e8/ca/ee/e8caee25-4118-702c-c751-02a9ce6b8c66/iPhone_social_large_02.jpg/600x1300bb.webp",
+        "alt": "Daily habit checklist"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/be/a7/84/bea784ad-4c13-e5fd-2108-1dc9827e05d9/iPhone_social_large_03.jpg/600x1300bb.webp",
+        "alt": "Encouragement message from a friend"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/01/f7/19/01f7194f-379f-5b81-bb5d-e05a30711938/iPhone_social_large_04.jpg/600x1300bb.webp",
+        "alt": "Pets on a city adventure"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/79/1d/c2/791dc207-24ec-5d17-ae7f-2faafaf7bdbc/iPhone_social_large_05.jpg/600x1300bb.webp",
+        "alt": "Friends celebrating completed goals"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/bf/c4/59/bfc45963-b7a0-97e2-39c1-da95a3059a3c/iPhone_social_large_06.jpg/600x1300bb.webp",
+        "alt": "Goal history with progress charts"
+      }
+    ],
+    "featured": false,
+    "keywords": "Self-care, goals, habits, blue"
+  },
+  {
+    "title": "Mercury Weather",
+    "category": "Weather",
+    "developer": "Triple Glazed Studios LLC",
+    "ratings": 1086,
+    "rating": 4.6,
+    "store": "https://apps.apple.com/us/app/mercury-weather/id1621800675",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/77/f2/c5/77f2c5a2-b346-e9da-c8a1-0be3076475a0/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/b3/c6/d4/b3c6d4a9-8fb0-4ba6-df07-479fb3f82cb6/Social_Proof_-_B.png/600x1300bb.webp",
+        "alt": "Current temperature and hourly forecast"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/20/be/78/20be7899-ea50-c7c2-ae12-0da5db306f69/Sunny_-_6.5.png/600x1300bb.webp",
+        "alt": "Sunny forecast with a temperature graph"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/1f/de/cd/1fdecd9f-cd3c-8000-509f-31d76dc5add3/Night_-_6.5.png/600x1300bb.webp",
+        "alt": "Weekly weather trends"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/80/ae/5e/80ae5e02-c00d-d223-988b-64d4a295561f/Hurricane_-_6.5.png/600x1300bb.webp",
+        "alt": "Storm radar on a map"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/7a/be/c8/7abec874-7879-fb5c-89f7-ecd2634194dd/Rainy_-_6.5.png/600x1300bb.webp",
+        "alt": "Rain prediction chart"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/27/ec/57/27ec571c-5a80-8131-c268-754dd8e3c9b9/Trip_Forecast_-_6.5.png/600x1300bb.webp",
+        "alt": "Forecast for a planned trip"
+      }
+    ],
+    "featured": false,
+    "keywords": "Forecast, widgets, blue, orange"
+  },
+  {
+    "title": "Tunesimo",
+    "category": "Music",
+    "developer": "Capp Inc",
+    "ratings": 164875,
+    "rating": 4.8,
+    "store": "https://apps.apple.com/us/app/tunesimo/id1638906106",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/e7/c8/24/e7c82406-a303-5719-8704-ee41be9d5f7f/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/5f/bc/59/5fbc5933-7e88-8e06-fece-c7e270715080/en-US-01.png/600x1334bb.webp",
+        "alt": "Music shared by friends in a home screen widget"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/3b/a7/fb/3ba7fbfd-80c4-aadd-1bb7-85db015a6916/Tunesimo_en-2.jpg/600x1334bb.webp",
+        "alt": "Weekly listening recap"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/65/00/4a/65004aaa-e0d7-cac6-6b59-f6b62039e14f/Tunesimo_en-3.jpg/600x1334bb.webp",
+        "alt": "Music community feed"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9b/2d/1d/9b2d1d27-f113-e178-53ab-0490df791421/Tunesimo_en-4.jpg/600x1334bb.webp",
+        "alt": "Shared tracks and listening matches"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/33/10/c2/3310c236-99b9-2fbc-6d5e-b652572a7adf/Tunesimo_en-5.jpg/600x1334bb.webp",
+        "alt": "Customizable music profile"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4b/19/3c/4b193c59-8b7b-4163-dac1-f1db22e49df5/Tunesimo_en-6.jpg/600x1334bb.webp",
+        "alt": "Reaction stickers over an album cover"
+      }
+    ],
+    "featured": false,
+    "keywords": "Friends, social, playlists, dark"
+  },
+  {
+    "title": "Opal: Screen Time Control",
+    "category": "Productivity",
+    "developer": "Opal OS",
+    "ratings": 92992,
+    "rating": 4.7,
+    "store": "https://apps.apple.com/us/app/opal-screen-time-control/id1497465230",
+    "icon": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/74/87/db/7487db1c-3e1f-d365-7d39-c9b3f37f8632/Placeholder.mill/200x200Icon.ApSiOS01-75.webp",
+    "shots": [
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/43/21/1b/43211b86-52de-e655-a535-faa7c1aa26ab/Artboard_1.jpg/600x1334bb.webp",
+        "alt": "Daily time saved with app limits"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/67/8e/c5/678ec571-16af-5b81-78b7-6c3a0fb19fb4/Artboard_2.jpg/600x1334bb.webp",
+        "alt": "Blocked social app screen"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/4a/7c/f5/4a7cf520-2128-ce8b-5708-df417426c29a/Artboard_3.jpg/600x1334bb.webp",
+        "alt": "Scheduled focus session"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/7d/4f/47/7d4f47d1-581b-8562-a810-0db2238c9de4/Artboard_4.jpg/600x1334bb.webp",
+        "alt": "Screen time progress report"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/ae/bd/fa/aebdfaf5-d7e8-48de-bc4b-503d22ba0f71/Artboard_5.jpg/600x1334bb.webp",
+        "alt": "Focus timer on a mountain backdrop"
+      },
+      {
+        "src": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/45/f0/d8/45f0d8d6-cad1-d441-76ab-7b8e047364a8/Artboard_6.jpg/600x1334bb.webp",
+        "alt": "Automatic blocking rules"
+      }
+    ],
+    "featured": false,
+    "keywords": "Focus, screen time, blue, black"
+  }
+]
