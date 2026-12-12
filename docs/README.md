@@ -33,3 +33,5 @@ The [authenticated staging verification](12-change-records/2026-12-12_1820_stagi
 The [Phase 2 catalog design](3-architecture/TDD_PUBLIC_CATALOG_2026-12-12.md) defines the published-app read paths. The [catalog QA checklist](08-testing/PUBLIC_CATALOG_QA_2026-12-12.md) covers anonymous browsing, pagination, and unpublished records.
 
 The [public catalog change record](12-change-records/2026-12-12_1850_public-catalog.md) records the Phase 2 implementation and local verification.
+
+The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-public-catalog.md) records the database migration, Worker versions, and signed-out browser verification.
