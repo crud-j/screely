@@ -1,5 +1,13 @@
 "use server";
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+type IdentityBindings = {
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  SCREELY_API?: { fetch(request: Request): Promise<Response> };
+};
+
 type Profile = { id: string; display_name: string | null };
 
 export type SignInState = { profile?: Profile; error?: string };
@@ -7,6 +15,15 @@ export type SignInState = { profile?: Profile; error?: string };
 const serviceError = {
   error: "Sign-in is temporarily unavailable. Try again shortly.",
 };
+
+function identityBindings(): IdentityBindings {
+  try {
+    return getCloudflareContext().env as IdentityBindings;
+  } catch {
+    // Plain Next.js runs without a Worker context.
+    return {};
+  }
+}
 
 export async function signIn(
   _previousState: SignInState,
@@ -25,11 +42,20 @@ export async function signIn(
     return { error: "Enter your email and password." };
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  const apiUrl = process.env.SCREELY_API_URL;
-  if (!supabaseUrl || !publishableKey || !apiUrl) return serviceError;
+  const bindings = identityBindings();
+  const supabaseUrl = bindings.SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const publishableKey =
+    bindings.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
+  const api = bindings.SCREELY_API;
+  const apiUrl = api
+    ? "https://screely-api.internal"
+    : process.env.SCREELY_API_URL;
+  if (!supabaseUrl || !publishableKey || !apiUrl) {
+    console.warn("Identity bindings are incomplete");
+    return serviceError;
+  }
 
+  let dependency = "Supabase Auth";
   try {
     const signInUrl = new URL(
       "/auth/v1/token?grant_type=password",
@@ -47,9 +73,11 @@ export async function signIn(
       signal: AbortSignal.timeout(8000),
     });
     if (!auth.ok) {
-      return [400, 401, 403].includes(auth.status)
-        ? { error: "The email or password is incorrect." }
-        : serviceError;
+      if ([400, 401, 403].includes(auth.status)) {
+        return { error: "The email or password is incorrect." };
+      }
+      console.warn("Supabase sign-in returned HTTP %d", auth.status);
+      return serviceError;
     }
 
     const credentials: unknown = await auth.json();
@@ -62,13 +90,18 @@ export async function signIn(
       return serviceError;
     }
 
-    const response = await fetch(new URL("/api/v1/users/me", apiUrl), {
+    dependency = "Screely API";
+    const request = new Request(new URL("/api/v1/users/me", apiUrl), {
       headers: { Authorization: "Bearer " + credentials.access_token },
       redirect: "error",
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return serviceError;
+    const response = await (api ? api.fetch(request) : fetch(request));
+    if (!response.ok) {
+      console.warn("Screely profile request returned HTTP %d", response.status);
+      return serviceError;
+    }
 
     const profile: unknown = await response.json();
     if (
@@ -84,7 +117,12 @@ export async function signIn(
         ? profile.display_name
         : null;
     return { profile: { id: profile.id, display_name: displayName } };
-  } catch {
+  } catch (error) {
+    console.warn(
+      "%s request failed (%s)",
+      dependency,
+      error instanceof Error ? error.name : "unknown",
+    );
     return serviceError;
   }
 }
