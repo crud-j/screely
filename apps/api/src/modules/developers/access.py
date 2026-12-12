@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import database_engine, database_lock
+from database.hyperdrive import database_available, database_engine, database_lock
 from integrations.supabase.auth import SupabaseAuthUnavailable, verify_access_token
 from modules.users.routes import bearer, private_headers, unauthorized
 
@@ -38,7 +38,7 @@ async def workflow(
         )
         if actor is None:
             raise unauthorized()
-        if database_lock.locked():
+        if not await database_available():
             raise unavailable
         async with database_lock:
             engine = database_engine(env.HYPERDRIVE)

@@ -1,3 +1,9 @@
+import { seo } from "./_server/seo";
+export const metadata = seo(
+  "Screely",
+  "Discover applications and explore design references.",
+  "/",
+);
 import Link from "next/link";
 
 export default function Home() {
@@ -24,6 +30,8 @@ export default function Home() {
         >
           Your profile
         </Link>
+        <Link href="/categories">Categories</Link>
+        <Link href="/collections">Collections</Link>
       </nav>
     </main>
   );

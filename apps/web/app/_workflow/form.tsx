@@ -3,9 +3,10 @@ import { useActionState } from "react";
 import { save } from "./actions";
 import type { Developer, Attempt } from "./service";
 
+import type { Term } from "../apps/catalog";
 type Props =
   | { kind: "profile"; item?: Developer | null }
-  | { kind: "submit"; item?: Attempt }
+  | { kind: "submit"; terms: Term[]; item?: Attempt }
   | { kind: "review"; item: Attempt };
 const field =
   "mt-1 block w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-base font-normal";
@@ -99,6 +100,29 @@ export function WorkflowForm(props: Props) {
             </label>
           ) : (
             <>
+              {(["category", "tag", "platform"] as const).map((key) => (
+                <fieldset key={key}>
+                  <legend className="mb-2 capitalize">{key}</legend>
+                  <div className="flex flex-wrap gap-3">
+                    {props.terms
+                      .filter((t) => t.kind === key)
+                      .map((t) => (
+                        <label
+                          key={t.slug}
+                          className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2"
+                        >
+                          <input
+                            type="checkbox"
+                            name={key}
+                            value={t.slug}
+                            defaultChecked={item?.[key].includes(t.slug)}
+                          />
+                          {t.name}
+                        </label>
+                      ))}
+                  </div>
+                </fieldset>
+              ))}
               <label>
                 Summary
                 <textarea

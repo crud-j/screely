@@ -19,6 +19,10 @@ name = "screely-api-local-db"
 binding = "HYPERDRIVE"
 id = "00000000000000000000000000000000"
 
+[[env.local-db.r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "screely-screenshots-local"
+
 [env.staging]
 name = "screely-api-staging"
 workers_dev = true
@@ -32,3 +36,7 @@ required = ["SUPABASE_PUBLISHABLE_KEY"]
 [[env.staging.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "64d9786cce6c4b59b4001e0f605de1c6"
+
+[[env.staging.r2_buckets]]
+binding = "SCREENSHOTS"
+bucket_name = "screely-screenshots-staging"

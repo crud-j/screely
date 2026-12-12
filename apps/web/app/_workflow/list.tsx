@@ -1,3 +1,4 @@
+import { getTerms } from "../apps/catalog";
 import Link from "next/link";
 import { WorkflowForm } from "./form";
 import { Shell } from "./shell";
@@ -13,6 +14,7 @@ export async function Submissions({
   const result = await loadWorkflow<Attempt[]>(
     "submissions?review=" + review + "&page=" + page,
   );
+  const terms = await getTerms();
   return (
     <Shell title={review ? "Submission review" : "Your submissions"}>
       {!result.ok ? (
@@ -27,6 +29,11 @@ export async function Submissions({
               className="w-fit rounded-md bg-slate-900 px-4 py-2 text-white"
             >
               Submit an app
+            </Link>
+          )}
+          {review && (
+            <Link href="/admin/publication" className="underline">
+              Publish apps, review images and manage taxonomy
             </Link>
           )}
           {!result.data.length && (
@@ -48,6 +55,17 @@ export async function Submissions({
                 <h2 className="mt-2 text-xl font-semibold">{item.name}</h2>
               </header>
               <p>{item.summary}</p>
+              <p className="text-sm text-slate-600">
+                {[...item.category, ...item.tag, ...item.platform].join(" · ")}
+              </p>
+              {!review && item.latest && (
+                <Link
+                  href={"/dashboard/developer/screenshots?app=" + item.slug}
+                  className="underline"
+                >
+                  Manage screenshots
+                </Link>
+              )}
               <p className="whitespace-pre-line">{item.description}</p>
               {review ? (
                 <WorkflowForm kind="review" item={item} />
@@ -66,7 +84,15 @@ export async function Submissions({
                       <summary className="mb-4 cursor-pointer font-semibold underline">
                         Revise submission
                       </summary>
-                      <WorkflowForm kind="submit" item={item} />
+                      {terms.status === "ok" ? (
+                        <WorkflowForm
+                          terms={terms.data}
+                          kind="submit"
+                          item={item}
+                        />
+                      ) : (
+                        <p>Classification unavailable.</p>
+                      )}
                     </details>
                   )}
                 </>

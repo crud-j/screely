@@ -22,6 +22,9 @@ export async function save(
     response = await requestWorkflow("submissions", {
       slug,
       name,
+      category: form.getAll("category"),
+      tag: form.getAll("tag"),
+      platform: form.getAll("platform"),
       summary: value("summary"),
       description: value("description"),
       ...(id ? { previous: id } : {}),

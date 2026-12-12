@@ -1,77 +1,159 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getCatalogApp } from "../catalog";
+import { getCatalogApp, getTerms } from "../catalog";
+import { SaveApp } from "../../_library/library";
+import { origin, seo } from "../../_server/seo";
 
 export const dynamic = "force-dynamic";
-
-type AppPageProps = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({
-  params,
-}: AppPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const result = await getCatalogApp(slug);
-  if (result.status !== "ok") {
-    return { title: "Application | Screely", robots: { index: false } };
-  }
-  return {
-    title: `${result.data.name} | Screely`,
-    description: result.data.summary,
-  };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
+};
+export async function generateMetadata({ params }: Props) {
+  const result = await getCatalogApp((await params).slug);
+  return result.status === "ok"
+    ? seo(
+        result.data.name + " | Screely",
+        result.data.summary,
+        "/apps/" + result.data.slug,
+        result.data.cover,
+      )
+    : { robots: { index: false } };
 }
-
-export default async function AppPage({ params }: AppPageProps) {
+export default async function Page({ params, searchParams }: Props) {
   const { slug } = await params;
   const result = await getCatalogApp(slug);
   if (result.status === "missing") notFound();
-
+  if (result.status !== "ok")
+    return (
+      <main className="mx-auto max-w-3xl p-10">
+        <h1>App details unavailable</h1>
+        <p role="alert">Refresh the page to try again.</p>
+      </main>
+    );
+  const app = result.data;
+  const terms = await getTerms();
+  const { error, saved } = await searchParams;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: app.name,
+    description: app.summary,
+    url: origin + "/apps/" + app.slug,
+    operatingSystem: app.platforms,
+    applicationCategory: app.categories,
+    screenshot: app.screenshots.map((s) => origin + "/media/" + s.id),
+  };
   return (
-    <main className="mx-auto min-h-dvh max-w-4xl px-6 py-12 sm:px-10 sm:py-16">
+    <main className="mx-auto grid max-w-5xl gap-8 px-6 py-12 sm:px-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+        }}
+      />
       <Link
-        href="/apps"
         prefetch={false}
-        className="font-medium text-slate-700 underline underline-offset-4"
+        href="/apps"
+        className="underline underline-offset-4"
       >
         All apps
       </Link>
-      {result.status === "ok" ? (
-        <article className="mt-10">
-          <header className="border-b border-slate-200 pb-8">
-            <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-              {result.data.name}
-            </h1>
-            <p className="mt-3 text-lg leading-7 text-slate-600">
-              {result.data.summary}
-            </p>
-            {result.data.developer_slug && (
+      <header className="grid gap-4">
+        <h1 className="text-5xl font-semibold tracking-tight">{app.name}</h1>
+        {app.developer_slug && (
+          <Link
+            className="underline"
+            prefetch={false}
+            href={"/developers/" + app.developer_slug}
+          >
+            By {app.developer_slug}
+          </Link>
+        )}
+        <p className="text-lg text-slate-600">{app.summary}</p>
+        <div className="flex flex-wrap gap-2">
+          {(["category", "tag", "platform"] as const).flatMap((k) =>
+            (k === "category"
+              ? app.categories
+              : k === "tag"
+                ? app.tags
+                : app.platforms
+            ).map((s) => (
               <Link
-                className="mt-4 inline-block underline"
-                prefetch={false}
-                href={"/developers/" + result.data.developer_slug}
+                className="rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-900"
+                key={k + s}
+                href={
+                  (k === "category"
+                    ? "/categories/"
+                    : k === "tag"
+                      ? "/tags/"
+                      : "/apps?platform=") + s
+                }
               >
-                By {result.data.developer_slug}
+                {terms.status === "ok"
+                  ? (terms.data.find((t) => t.kind === k && t.slug === s)
+                      ?.name ?? s)
+                  : s}
               </Link>
-            )}
-          </header>
-          <section aria-labelledby="about-app" className="mt-8">
-            <h2 id="about-app" className="text-xl font-semibold text-slate-950">
-              About this app
-            </h2>
-            <p className="mt-3 leading-7 whitespace-pre-line text-slate-700">
-              {result.data.description}
-            </p>
-          </section>
-        </article>
-      ) : (
-        <>
-          <h1 className="mt-10 text-3xl font-semibold text-slate-950">
-            App details unavailable
-          </h1>
-          <p role="alert" className="mt-3 text-slate-700">
-            Refresh the page to try again.
-          </p>
-        </>
+            )),
+          )}
+        </div>
+        <SaveApp slug={app.slug} />
+        {error ? (
+          <p role="alert">Couldn’t save this app. Try again.</p>
+        ) : saved ? (
+          <p role="status">Library updated.</p>
+        ) : null}
+      </header>
+      {app.screenshots.length > 0 && (
+        <section>
+          <h2 className="mb-5 text-2xl font-semibold">Screenshots</h2>
+          <div className="flex snap-x gap-5 overflow-x-auto pb-5">
+            {app.screenshots.map((s) => (
+              <figure
+                key={s.id}
+                className="w-fit max-w-full shrink-0 snap-start"
+              >
+                <a href={"/media/" + s.id}>
+                  <Image
+                    unoptimized
+                    src={"/media/" + s.id}
+                    width={s.width}
+                    height={s.height}
+                    alt={s.alt}
+                    className="max-h-[65vh] w-auto max-w-full rounded-xl border border-slate-200 object-contain"
+                  />
+                </a>
+                <figcaption className="mt-3 text-sm text-slate-600">
+                  {s.description} · {s.device} · {s.platform} · Source:{" "}
+                  {s.source}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="border-t border-slate-200 pt-7">
+        <h2 className="text-xl font-semibold">About this app</h2>
+        <p className="mt-3 whitespace-pre-line leading-7">{app.description}</p>
+      </section>
+      {!!app.related.length && (
+        <section>
+          <h2 className="text-xl font-semibold">Related apps</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {app.related.map((a) => (
+              <Link
+                key={a.slug}
+                className="rounded-xl border p-5"
+                href={"/apps/" + a.slug}
+              >
+                <strong>{a.name}</strong>
+                <p>{a.summary}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </main>
   );

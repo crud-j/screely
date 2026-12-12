@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import database_lock
+from database.hyperdrive import database_available, database_lock
 from integrations.supabase.auth import SupabaseAuthUnavailable, verify_access_token
 from modules.users.profiles import Profile, get_own_profile
 
@@ -47,7 +47,7 @@ async def read_my_profile(
         user_id = await verify_access_token(url, key, credentials.credentials)
         if user_id is None:
             raise unauthorized()
-        if database_lock.locked():
+        if not await database_available():
             raise unavailable
         async with database_lock:
             profile = get_own_profile(binding, user_id)

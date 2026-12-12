@@ -37,3 +37,11 @@ GRANT screely_workflow TO screely_staging_worker WITH INHERIT FALSE, SET TRUE;
 ```
 
 Keep Hyperdrive query caching disabled. Assign developer and moderator roles through trusted database administration in `public.user_roles`. Use separate accounts for review and follow the [submission checklist](../../../docs/08-testing/DEVELOPER_SUBMISSIONS_QA_2026-12-12.md).
+
+## Phase 2 discovery and media
+
+Apply Alembic revision `20261212_05` after the developer workflow migration. It reuses the catalog reader and workflow roles. The API needs an isolated, private R2 bucket bound as `SCREENSHOTS`. Before staging deployment, provision `screely-screenshots-staging` in the same account. Keep public access disabled and use no public custom domain. Wrangler local-db uses its own emulated bucket. The R2 adapter uses the binding directly and requires no storage keys in the application environment.
+
+Verify public reads through the media endpoint, including denial before approval and after hiding. A storage operation and PostgreSQL commit cannot be atomic. After a failed operation, compare object prefixes against discovery.screenshots.storage_key. Check both the original and /thumb. Investigate missing objects and quarantine unreferenced pairs after checking for in-flight writes. Preserve objects and database records on rollback.
+
+Start with a small test gallery. Check Worker CPU, memory and response time with representative PNGs before enabling large uploads on a hosted plan. [Discovery QA](../../../docs/08-testing/DISCOVERY_QA_2026-12-12.md).

@@ -22,6 +22,16 @@ class HyperdriveBinding(Protocol):
 database_lock = asyncio.Lock()
 
 
+async def database_available() -> bool:
+    # Yield within this request. Waiting on a Future owned by another
+    # workerd request can strand the waiter when that request ends.
+    for delay in (0.025, 0.05, 0.1, 0.2, 0.4, 0.5):
+        if not database_lock.locked():
+            return True
+        await asyncio.sleep(delay)
+    return not database_lock.locked()
+
+
 def database_engine(binding: HyperdriveBinding) -> Engine:
     url = URL.create(
         "postgresql+pg8000",

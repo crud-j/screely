@@ -1,13 +1,13 @@
 import logging
 import re
 from collections.abc import AsyncIterator
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import database_lock
+from database.hyperdrive import database_available, database_lock
 from modules.catalog.apps import AppDetail, AppPage, catalog_connection, find_app, list_apps
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,7 @@ slug_pattern = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 async def open_catalog(request: Request) -> AsyncIterator[Connection]:
     binding = getattr(request.scope.get("env"), "HYPERDRIVE", None)
     unavailable = HTTPException(503, "Catalog unavailable.", headers=no_store)
-    if binding is None or database_lock.locked():
+    if binding is None or not await database_available():
         raise unavailable
 
     try:
@@ -35,10 +35,15 @@ async def open_catalog(request: Request) -> AsyncIterator[Connection]:
 async def read_apps(
     response: Response,
     connection: Annotated[Connection, Depends(open_catalog, scope="function")],
+    q: Annotated[str, Query(max_length=120)] = "",
+    category: Annotated[str, Query(max_length=80)] = "",
+    tag: Annotated[str, Query(max_length=80)] = "",
+    platform: Annotated[str, Query(max_length=80)] = "",
+    sort: Literal["name", "recent", "popular"] = "name",
     page: Annotated[int, Query(ge=1, le=100000)] = 1,
 ) -> AppPage:
     response.headers.update(no_store)
-    return list_apps(connection, page)
+    return list_apps(connection, page, q, category, tag, platform, sort)
 
 
 async def app_slug(slug: str) -> str:

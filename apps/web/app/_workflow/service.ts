@@ -14,11 +14,14 @@ export type Attempt = {
   status: string;
   reason: string | null;
   latest: boolean;
+  category: string[];
+  tag: string[];
+  platform: string[];
 };
 
 export async function requestWorkflow(
   path: string,
-  data?: Record<string, string>,
+  data?: Record<string, unknown>,
 ) {
   const { accessToken, refreshToken } = await readSession();
   if (!accessToken) redirect(refreshToken ? "/profile/renew" : "/sign-in");
