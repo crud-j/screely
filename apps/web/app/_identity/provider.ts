@@ -1,12 +1,6 @@
 import "server-only";
 
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-
-type IdentityBindings = {
-  SUPABASE_URL?: string;
-  SUPABASE_PUBLISHABLE_KEY?: string;
-  SCREELY_API?: { fetch(request: Request): Promise<Response> };
-};
+import { fetchApi, workerBindings } from "../_server/api";
 
 export type Tokens = {
   access_token: string;
@@ -18,20 +12,11 @@ type Profile = { id: string; display_name: string | null };
 type IdentityResult<T> =
   { status: "ok"; data: T } | { status: "invalid" } | { status: "unavailable" };
 
-function identityBindings(): IdentityBindings {
-  try {
-    return getCloudflareContext().env as IdentityBindings;
-  } catch {
-    // Plain Next.js runs without a Worker context.
-    return {};
-  }
-}
-
 function authRequest(
   path: string,
   options: { body: Record<string, string> } | { accessToken: string },
 ) {
-  const bindings = identityBindings();
+  const bindings = workerBindings();
   const url = bindings.SUPABASE_URL ?? process.env.SUPABASE_URL;
   const key =
     bindings.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -107,20 +92,10 @@ export async function revokeSession(accessToken: string) {
 export async function getProfile(
   accessToken: string,
 ): Promise<IdentityResult<Profile>> {
-  const api = identityBindings().SCREELY_API;
-  const apiUrl = api
-    ? "https://screely-api.internal"
-    : process.env.SCREELY_API_URL;
-  if (!apiUrl) return { status: "unavailable" };
-
   try {
-    const request = new Request(new URL("/api/v1/users/me", apiUrl), {
-      headers: { Authorization: "Bearer " + accessToken },
-      redirect: "manual",
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
+    const response = await fetchApi("/api/v1/users/me", {
+      Authorization: "Bearer " + accessToken,
     });
-    const response = await (api ? api.fetch(request) : fetch(request));
     if (response.status === 401) return { status: "invalid" };
     if (!response.ok) return { status: "unavailable" };
 

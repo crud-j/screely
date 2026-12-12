@@ -67,11 +67,10 @@ jobs:
           version: 2.105.0
       - name: Start local Supabase
         run: supabase start -o json > /dev/null
-      - run: supabase test db --local
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @screely/web build
       - run: pnpm --filter @screely/web exec playwright install --with-deps chromium
-      - name: Verify sign-in and profile isolation
+      - name: Verify identity and public catalog
         shell: bash
         run: |
           status="$(supabase status -o json)"
@@ -87,6 +86,8 @@ jobs:
 
           DATABASE_URL="$database_url?sslmode=disable" \
             uv run --locked --project apps/api alembic -c apps/api/alembic.ini upgrade head
+          supabase test db --local
+          supabase db query --local --yes --file supabase/fixtures/catalog.sql
 
           export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="$database_url"
           setsid pnpm --filter @screely/api dev --env local-db --local \
@@ -101,10 +102,11 @@ jobs:
             http://127.0.0.1:8787/health/ready | jq -e '.status == "ok"'
 
           SCREELY_IDENTITY_TEST=1 \
+            SCREELY_CATALOG_TEST=1 \
             SUPABASE_URL="$auth_url" \
             SUPABASE_PUBLISHABLE_KEY="$publishable_key" \
             SUPABASE_LOCAL_SERVICE_ROLE_KEY="$service_role_key" \
             SCREELY_API_URL=http://127.0.0.1:8787 \
-            pnpm --filter @screely/web test:e2e identity.spec.ts
+            pnpm --filter @screely/web test:e2e identity.spec.ts catalog.spec.ts --workers=1
       - if: always()
         run: supabase stop

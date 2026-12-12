@@ -7,13 +7,24 @@ export default function Home() {
       <p className="text-lg text-slate-600">
         Application discovery and design references.
       </p>
-      <Link
-        href="/profile"
-        prefetch={false}
-        className="w-fit font-medium underline"
+      <nav
+        aria-label="Main navigation"
+        className="flex flex-wrap items-center gap-5"
       >
-        Your profile
-      </Link>
+        <Link
+          href="/apps"
+          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700"
+        >
+          Browse apps
+        </Link>
+        <Link
+          href="/profile"
+          prefetch={false}
+          className="font-medium underline"
+        >
+          Your profile
+        </Link>
+      </nav>
     </main>
   );
 }

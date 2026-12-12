@@ -29,3 +29,7 @@ The [persistent identity session record](12-change-records/2026-12-12_1750_ident
 The [staging identity session rollout](12-change-records/2026-12-12_1806_staging-identity-session.md) records the CI gate, live frontend version, and staging smoke checks.
 
 The [authenticated staging verification](12-change-records/2026-12-12_1820_staging-session-verification.md) records the successful browser reload, session renewal, and sign-out checks.
+
+The [Phase 2 catalog design](3-architecture/TDD_PUBLIC_CATALOG_2026-12-12.md) defines the published-app read paths. The [catalog QA checklist](08-testing/PUBLIC_CATALOG_QA_2026-12-12.md) covers anonymous browsing, pagination, and unpublished records.
+
+The [public catalog change record](12-change-records/2026-12-12_1850_public-catalog.md) records the Phase 2 implementation and local verification.

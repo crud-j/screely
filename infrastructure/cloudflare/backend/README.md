@@ -21,3 +21,11 @@ The staging environment binds `HYPERDRIVE` to `screely-staging-postgres`, which 
 Set the staging Supabase publishable key with `pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY --env staging` from `apps/api`. The staging Supabase URL is set in Wrangler. From the same directory, run `uv run --locked pywrangler deploy --env staging`.
 
 The hosted readiness check should return HTTP 200 with `{"status":"ok"}` and `Cache-Control: no-store`. [Staging API readiness](https://screely-api-staging.screely-staging.workers.dev/health/ready).
+
+For the public catalog release, apply revision `20261212_03` and use the migration role to grant the runtime login permission to assume the catalog reader.
+
+```sql
+GRANT screely_catalog_reader TO screely_staging_worker WITH INHERIT FALSE, SET TRUE;
+```
+
+After deploying the API, verify that `/api/v1/apps` returns HTTP 200 even on an empty catalog. Verify unpublished or missing slugs return HTTP 404.

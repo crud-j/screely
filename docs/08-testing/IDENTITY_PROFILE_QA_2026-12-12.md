@@ -1,10 +1,10 @@
 # Identity profile verification
 
-**Created:** 2026-12-12 15:27 (Asia/Manila) · **Last updated:** 2026-12-12 17:38 (Asia/Manila)
+**Created:** 2026-12-12 15:27 (Asia/Manila) · **Last updated:** 2026-12-12 18:47 (Asia/Manila)
 
 ## Run in GitHub Actions
 
-Open the **Verify** workflow and select the **database** job. In the **Verify sign-in and profile isolation** step, expect Playwright to report one passed identity test. The job uses a local Supabase stack on the runner, applies Alembic migrations, and waits for the API Worker to report database readiness.
+Open the **Verify** workflow and select the **database** job. In the **Verify identity and public catalog** step, expect the identity test to pass alongside the catalog test. The job uses a local Supabase stack on the runner, applies Alembic migrations, and waits for the API Worker to report database readiness.
 
 ## Run locally
 
