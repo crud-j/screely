@@ -92,12 +92,55 @@ test("keeps the gallery inside a phone viewport", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("6 / 6");
   await page.getByRole("button", { name: "Close preview" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("plays the footer video only when motion is enabled", async ({ page }) => {
+  const staticUrl = "/assets/screely-autumn-footer-still.webp";
+  const videoRoute = "/footer-artwork/video";
+  const animatedUrl = "/assets/screely-autumn-breeze-sway.mp4";
+  const assetRequests: string[] = [];
+  page.on("request", (request) => {
+    assetRequests.push(new URL(request.url()).pathname);
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const stillResponse = page.waitForResponse((response) =>
+    response.url().endsWith(staticUrl),
+  );
+  await page.goto("/", { waitUntil: "load" });
+  expect((await stillResponse).ok()).toBe(true);
+
   const art = page.locator("footer > [aria-hidden=true]");
+  const video = art.locator("video");
+  await expect(art).toBeVisible();
   await expect(art).toHaveCSS(
     "background-image",
-    /screely-autumn-footer-bg\.gif/,
+    `url("${new URL(staticUrl, page.url())}")`,
   );
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(art).toBeHidden();
+  await expect(video).toHaveCount(0);
+  expect(assetRequests).not.toContain(videoRoute);
+  expect(assetRequests).not.toContain(animatedUrl);
   await expect(page.getByRole("link", { name: "Browse apps" })).toBeVisible();
+
+  const animatedResponse = page.waitForResponse(
+    (response) =>
+      response.ok() &&
+      (response.url().endsWith(videoRoute) ||
+        response.url().endsWith(animatedUrl)),
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await art.scrollIntoViewIfNeeded();
+  expect((await animatedResponse).ok()).toBe(true);
+  await expect(video).toBeVisible();
+  await expect(video).toHaveJSProperty("muted", true);
+  await expect(video).toHaveJSProperty("loop", true);
+  await expect(video).toHaveJSProperty("playsInline", true);
+  await expect
+    .poll(() =>
+      video.evaluate((element) => (element as HTMLVideoElement).currentTime),
+    )
+    .toBeGreaterThan(0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(video).toHaveCount(0);
+  await expect(art).toBeVisible();
 });

@@ -3,7 +3,7 @@
   --ink: #242326;
   --secondary: #67646a;
   --gutter: clamp(18px, 2vw, 42px);
-  --art: url("/assets/screely-autumn-footer-bg.gif");
+  --art: url("/assets/screely-autumn-footer-still.webp");
   color: var(--ink);
   background: var(--paper);
   font-size: 14px;
@@ -399,6 +399,11 @@
   aspect-ratio: 8/3;
   mask-image: linear-gradient(transparent, #000 37%);
 }
+.art video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .links {
   position: absolute;
   top: 4.3vw;
@@ -598,14 +603,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero::before,
-  .hero::after,
-  .art {
+  .hero::after {
     display: none;
-  }
-  .links {
-    position: static;
-    padding: 30px var(--gutter);
-    background: #f8ecda;
-    justify-content: space-evenly;
   }
 }
