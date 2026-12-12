@@ -7,3 +7,9 @@ For each shared environment, provision Hyperdrive using that environment's direc
 Run schema migrations from a trusted host using a separate direct database credential in `DATABASE_URL`. Use a TLS-verifying connection for remote databases. The runtime uses synchronous SQLAlchemy with `pg8000` and lets Hyperdrive handle pooling.
 
 [Cloudflare's Python Hyperdrive configuration](https://developers.cloudflare.com/hyperdrive/examples/python-workers/) · [Supabase origin setup](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/)
+
+## Staging
+
+From `apps/api`, run `uv run --locked pywrangler deploy --env staging`. The named environment binds `HYPERDRIVE` to `screely-staging-postgres`. Its dedicated Supabase login can connect to the database and has no application table grants. Hyperdrive uses TLS to the direct database origin and has query caching disabled.
+
+The hosted readiness check should return HTTP 200 with `{"status":"ok"}` and `Cache-Control: no-store`. [Staging API readiness](https://screely-api-staging.screely-staging.workers.dev/health/ready).
