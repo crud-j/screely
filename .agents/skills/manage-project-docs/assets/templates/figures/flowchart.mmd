@@ -1,0 +1,13 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Source of truth: routes, pages, and permissions for this role. Checked against: {{DATE}}
+%% Render: npx @mermaid-js/mermaid-cli -i <this file> -o out/<same name>.svg
+flowchart TD
+  start([Start]) --> signin[/Sign in/]
+  signin --> valid{Credentials valid?}
+  valid -- No --> error[Show sign-in error] --> signin
+  valid -- Yes --> home[Role home page]
+  home --> task[Main task for this role]
+  task --> decision{Task complete?}
+  decision -- No --> task
+  decision -- Yes --> done([End])

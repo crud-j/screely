@@ -1,0 +1,8 @@
+/* Shared figure style for Mermaid renders. Grayscale so figures print cleanly.
+   Pass with: npx @mermaid-js/mermaid-cli ... -C render-config/figure-style.css */
+svg { font-family: "Arial", "Helvetica", sans-serif; }
+.node rect, .node circle, .node polygon, .node path { fill: #ffffff; stroke: #222222; stroke-width: 1.2px; }
+.edgePath .path, .flowchart-link { stroke: #222222; stroke-width: 1.2px; }
+.edgeLabel { background-color: #ffffff; color: #222222; }
+.cluster rect { fill: #f4f4f4; stroke: #666666; }
+.label, .nodeLabel, .edgeLabel { color: #111111; fill: #111111; }

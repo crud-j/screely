@@ -1,0 +1,59 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.9
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --project apps/api
+      - run: pnpm peers check
+      - run: pnpm audit --audit-level high
+      - run: uv audit --locked --project apps/api
+      - run: pnpm check
+      - run: pnpm --filter @screely/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - run: pnpm --filter @screely/api migrations:check
+      - run: pnpm --filter @screely/api cloudflare:build
+      - run: pnpm --filter @screely/web cloudflare:build
+      - run: pnpm verify:workers
+      - run: git diff --exit-code -- pnpm-lock.yaml apps/api/uv.lock apps/api/pylock.toml
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.105.0
+      - run: supabase start
+      - run: supabase test db --local
+      - if: always()
+        run: supabase stop

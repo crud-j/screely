@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Docs Kit"
+  short_description: "Create and maintain project documentation from evidence"
+  default_prompt: "Use $manage-project-docs to inspect this repository, compare any existing documentation with the kit's standard, ask me where documents should live and which templates to use, then guide the next documentation step from evidence."

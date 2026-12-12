@@ -1,0 +1,15 @@
+{
+  "name": "@screely/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "uv run --locked pywrangler dev",
+    "lint": "uv run --locked ruff check .",
+    "format": "uv run --locked ruff format .",
+    "format:check": "uv run --locked ruff format --check .",
+    "typecheck": "uv run --locked mypy",
+    "test": "uv run --locked pytest",
+    "migrations:check": "uv run --locked alembic heads && uv run --locked alembic history",
+    "cloudflare:build": "uv run --locked pywrangler deploy --dry-run --outdir .wrangler/dry-run"
+  }
+}

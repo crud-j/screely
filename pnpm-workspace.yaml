@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+verifyDepsBeforeRun: error
+
+overrides:
+  terser: 5.51.3
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

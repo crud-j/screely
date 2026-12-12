@@ -1,0 +1,11 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "14px",
+    "primaryColor": "#ffffff",
+    "primaryBorderColor": "#222222",
+    "lineColor": "#222222"
+  },
+  "flowchart": { "htmlLabels": true, "curve": "basis" }
+}
