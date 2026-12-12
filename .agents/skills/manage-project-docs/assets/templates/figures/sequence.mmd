@@ -1,0 +1,14 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Sequence diagram for one flow. Source of truth: the code path. Checked against: {{DATE}}
+sequenceDiagram
+  actor User
+  participant UI as Interface
+  participant API as Server
+  participant DB as Database
+  User->>UI: Submit form
+  UI->>API: Request
+  API->>DB: Validate and write
+  DB-->>API: Result
+  API-->>UI: Response
+  UI-->>User: Confirmation or error

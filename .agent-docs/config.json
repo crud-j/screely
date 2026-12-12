@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 3,
+  "documentationRoot": "docs",
+  "documentationReports": "docs/08-testing/audits",
+  "templateOutput": "docs",
+  "interactionStyle": "standard",
+  "maxAgeDays": 180,
+  "requireMetadata": false,
+  "timezone": "Asia/Manila",
+  "agents": ["codex"],
+  "layout": {
+    "system": "docs/01-project",
+    "development": "docs/01-project",
+    "requirements": "docs/02-requirements",
+    "design": "docs/3-architecture",
+    "decisions": "docs/11-decisions",
+    "data": "docs/04-database",
+    "api": "docs/05-api",
+    "providers": "docs/06-integrations",
+    "access": "docs/07-security",
+    "testing": "docs/08-testing",
+    "audits": "docs/08-testing/audits",
+    "runbooks": "docs/10-operations",
+    "configuration": "docs/09-deployment",
+    "changes": "docs/12-change-records",
+    "implementation-reports": "docs/12-change-records",
+    "figures": "docs/figures"
+  },
+  "templates": {},
+  "requiredDocuments": [
+    "docs/README.md",
+    "docs/01-project/development.md",
+    "docs/3-architecture/MASTER-ENTERPRISE-ARCHITECTURE.md",
+    "docs/04-database/development.md"
+  ]
+}

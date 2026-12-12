@@ -1,0 +1,15 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Level 1 data-flow diagram: main processes, data stores, and flows for one role.
+%% Split into -A and -B parts when it is too tall for one page. Checked against: {{DATE}}
+flowchart TD
+  role[Role]
+  p1((1.0<br/>Process one))
+  p2((2.0<br/>Process two))
+  d1[(D1 Data store)]
+  d2[(D2 Data store)]
+  role -- input --> p1
+  p1 -- write --> d1
+  d1 -- read --> p2
+  p2 -- write --> d2
+  p2 -- output --> role

@@ -1,0 +1,18 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Conceptual framework (input-process-output with feedback). Source of truth: the study's or system's objectives. Checked against: {{DATE}}
+flowchart LR
+  subgraph input [Input]
+    i1[Knowledge requirements]
+    i2[Software and hardware requirements]
+  end
+  subgraph process [Process]
+    p1[Analysis and design]
+    p2[Development]
+    p3[Testing and evaluation]
+  end
+  subgraph output [Output]
+    o1[The system]
+  end
+  input --> process --> output
+  output -. feedback .-> input

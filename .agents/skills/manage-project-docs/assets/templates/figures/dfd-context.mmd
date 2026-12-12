@@ -1,0 +1,15 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Context-level data-flow diagram: the system as one process, every external entity, and the data exchanged.
+%% Source of truth: roles and integrations. Checked against: {{DATE}}
+flowchart LR
+  user[Role A]
+  admin[Role B]
+  provider[External service]
+  system((0<br/>System name))
+  user -- request data --> system
+  system -- results --> user
+  admin -- configuration --> system
+  system -- reports --> admin
+  system -- outbound message --> provider
+  provider -- delivery status --> system

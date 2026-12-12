@@ -1,0 +1,41 @@
+import asyncio
+import logging
+from typing import Literal
+
+from fastapi import FastAPI, Request, Response, status
+from pydantic import BaseModel
+from sqlalchemy.exc import SQLAlchemyError
+
+from database.hyperdrive import check_database
+
+app = FastAPI(title="Screely API", version="0.1.0")
+logger = logging.getLogger(__name__)
+database_lock = asyncio.Lock()
+
+
+class Health(BaseModel):
+    status: Literal["ok", "unavailable"]
+
+
+@app.get("/health", response_model=Health)
+@app.get("/health/live", response_model=Health)
+async def liveness(response: Response) -> Health:
+    response.headers["Cache-Control"] = "no-store"
+    return Health(status="ok")
+
+
+@app.get("/health/ready", response_model=Health, responses={503: {"model": Health}})
+async def readiness(request: Request, response: Response) -> Health:
+    response.headers["Cache-Control"] = "no-store"
+    env = request.scope.get("env")
+    binding = getattr(env, "HYPERDRIVE", None)
+    if binding is not None:
+        try:
+            async with database_lock:
+                if check_database(binding):
+                    return Health(status="ok")
+        except (SQLAlchemyError, OSError, ValueError):
+            logger.warning("Database readiness probe failed")
+
+    response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return Health(status="unavailable")

@@ -1,0 +1,1 @@
+-- Add non-sensitive local fixtures after the first schema migrations.

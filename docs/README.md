@@ -1,0 +1,17 @@
+# Screely documentation
+
+| Document                                                                           | Status                |
+| ---------------------------------------------------------------------------------- | --------------------- |
+| [Master Enterprise Architecture](3-architecture/MASTER-ENTERPRISE-ARCHITECTURE.md) | Architecture baseline |
+| [Local development](01-project/development.md)                                     | Current               |
+| [Database development](04-database/development.md)                                 | Current               |
+| [Frontend Worker configuration](../infrastructure/cloudflare/frontend/README.md)   | Current               |
+| [Backend Worker and Hyperdrive](../infrastructure/cloudflare/backend/README.md)    | Current               |
+
+The [Phase 0 initialization report](12-change-records/2026-12-12-phase-0-initialization.md) records what was installed, how the workspace was verified, and which external resources still need configuration.
+
+The [local database verification record](12-change-records/2026-12-12_1511_local-database-readiness.md) covers Supabase startup, pgTAP, and the Worker readiness probe.
+
+The [hosted staging verification record](12-change-records/2026-12-12_1654_hosted-staging-readiness.md) covers the deployed API and its connection to Supabase through Cloudflare Hyperdrive.
+
+The numbered directories follow the architecture's documentation structure. The original master document is linked from `03-architecture/` and continues to live at its original path.

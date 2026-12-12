@@ -1,0 +1,28 @@
+name = "screely-api"
+main = "src/worker.py"
+compatibility_date = "2026-12-12"
+compatibility_flags = ["python_workers"]
+
+[dev]
+ip = "127.0.0.1"
+port = 8787
+
+[observability]
+enabled = true
+
+# Local-only binding. Wrangler reads the connection string from
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+[env.local-db]
+name = "screely-api-local-db"
+
+[[env.local-db.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "00000000000000000000000000000000"
+
+[env.staging]
+name = "screely-api-staging"
+workers_dev = true
+
+[[env.staging.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "64d9786cce6c4b59b4001e0f605de1c6"

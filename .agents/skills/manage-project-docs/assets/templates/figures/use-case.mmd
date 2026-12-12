@@ -1,0 +1,15 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Use-case overview: actors and the goals they reach through the system. Checked against: {{DATE}}
+flowchart LR
+  a1[Actor one]
+  a2[Actor two]
+  subgraph system [System boundary]
+    uc1([Use case one])
+    uc2([Use case two])
+    uc3([Use case three])
+  end
+  a1 --- uc1
+  a1 --- uc2
+  a2 --- uc2
+  a2 --- uc3

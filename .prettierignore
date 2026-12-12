@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+.agents/skills/manage-project-docs/
+apps/web/next-env.d.ts
+apps/web/.next/
+apps/web/.open-next/
+apps/web/playwright-report/
+apps/web/test-results/
+docs/3-architecture/MASTER-ENTERPRISE-ARCHITECTURE.md

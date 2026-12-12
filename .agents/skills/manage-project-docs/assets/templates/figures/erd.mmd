@@ -1,0 +1,27 @@
+%% {{FIGURE}}: {{TITLE}}
+%% {{STAMP}}
+%% Entity-relationship diagram. Source of truth: the migrations or schema, never memory. Checked against: {{DATE}}
+%% Optional: generate a first draft with helpers/erd_from_sql.py, then edit.
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ ORDER_ITEM : contains
+  PRODUCT ||--o{ ORDER_ITEM : "appears in"
+  CUSTOMER {
+    uuid id PK
+    text email
+  }
+  ORDER {
+    uuid id PK
+    uuid customer_id FK
+    timestamptz created_at
+  }
+  ORDER_ITEM {
+    uuid id PK
+    uuid order_id FK
+    uuid product_id FK
+    int quantity
+  }
+  PRODUCT {
+    uuid id PK
+    text name
+  }

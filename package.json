@@ -1,0 +1,26 @@
+{
+  "name": "screely",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.1.1",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @screely/web test:e2e",
+    "format": "prettier --write . && pnpm --filter @screely/api format",
+    "format:check": "prettier --check . && pnpm --filter @screely/api format:check",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "verify:workers": "node scripts/verification/worker-health.mjs"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2",
+    "turbo": "2.9.14",
+    "wrangler": "4.173.1"
+  }
+}
