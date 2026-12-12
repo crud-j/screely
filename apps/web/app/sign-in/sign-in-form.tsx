@@ -8,26 +8,6 @@ const initialState: SignInState = {};
 export default function SignInForm() {
   const [state, action, pending] = useActionState(signIn, initialState);
 
-  if (state.profile) {
-    return (
-      <section aria-live="polite">
-        <h2 className="text-xl font-semibold">Your profile</h2>
-        <dl className="mt-3 space-y-2 text-sm">
-          {state.profile.display_name && (
-            <div>
-              <dt className="font-medium">Name</dt>
-              <dd>{state.profile.display_name}</dd>
-            </div>
-          )}
-          <div>
-            <dt className="font-medium">Account ID</dt>
-            <dd className="break-all text-slate-700">{state.profile.id}</dd>
-          </div>
-        </dl>
-      </section>
-    );
-  }
-
   return (
     <form action={action} className="grid gap-4">
       <label className="grid gap-1 text-sm font-medium">

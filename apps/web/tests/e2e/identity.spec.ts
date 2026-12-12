@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
-test("Supabase sign-in returns only the signed-in account profile", async ({
+test("Supabase sign-in persists the owner profile until sign-out", async ({
   page,
 }) => {
   test.skip(
@@ -58,15 +58,74 @@ test("Supabase sign-in returns only the signed-in account profile", async ({
         .status,
     ).toBe(401);
 
-    await page.goto("/sign-in");
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/sign-in$/);
     await page.getByLabel("Email").fill(emails[0]);
     await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/profile$/);
     await expect(
       page.getByRole("heading", { name: "Your profile" }),
     ).toBeVisible();
     await expect(page.getByText(created[0], { exact: true })).toBeVisible();
     await expect(page.getByText(created[1], { exact: true })).toHaveCount(0);
+
+    const profileReload = await page.reload();
+    expect(profileReload?.headers()["cache-control"]).toContain("no-store");
+    await expect(page.getByText(created[0], { exact: true })).toBeVisible();
+
+    const accessCookie = "__Host-screely-access";
+    const refreshCookie = "__Host-screely-refresh";
+    const browser = page.context();
+    const initialCookies = await browser.cookies();
+    for (const name of [accessCookie, refreshCookie]) {
+      const cookie = initialCookies.find((entry) => entry.name === name);
+      expect({
+        httpOnly: cookie?.httpOnly,
+        secure: cookie?.secure,
+        sameSite: cookie?.sameSite,
+        persistent: (cookie?.expires ?? -1) > 0,
+      }).toEqual({
+        httpOnly: true,
+        secure: true,
+        sameSite: "Lax",
+        persistent: true,
+      });
+    }
+    await browser.clearCookies({ name: accessCookie });
+    await page.reload();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page.getByText(created[0], { exact: true })).toBeVisible();
+    const renewed = await browser.cookies();
+    const rotatedToken = renewed.find(
+      (entry) => entry.name === refreshCookie,
+    )?.value;
+    expect(Boolean(rotatedToken)).toBe(true);
+    expect(
+      rotatedToken !==
+        initialCookies.find((entry) => entry.name === refreshCookie)?.value,
+    ).toBe(true);
+
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
+    expect(
+      (await browser.cookies()).filter(({ name }) =>
+        [accessCookie, refreshCookie].includes(name),
+      ).length,
+    ).toBe(0);
+    await page.goto("/profile");
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page.getByText(created[0], { exact: true })).toHaveCount(0);
+
+    const afterLogout = await fetch(
+      new URL("/auth/v1/token?grant_type=refresh_token", supabase),
+      {
+        method: "POST",
+        headers: { apikey: publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: rotatedToken }),
+      },
+    );
+    expect([400, 401]).toContain(afterLogout.status);
 
     const signIn = await fetch(
       new URL("/auth/v1/token?grant_type=password", supabase),
