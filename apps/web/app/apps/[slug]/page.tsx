@@ -44,6 +44,15 @@ export default async function AppPage({ params }: AppPageProps) {
             <p className="mt-3 text-lg leading-7 text-slate-600">
               {result.data.summary}
             </p>
+            {result.data.developer_slug && (
+              <Link
+                className="mt-4 inline-block underline"
+                prefetch={false}
+                href={"/developers/" + result.data.developer_slug}
+              >
+                By {result.data.developer_slug}
+              </Link>
+            )}
           </header>
           <section aria-labelledby="about-app" className="mt-8">
             <h2 id="about-app" className="text-xl font-semibold text-slate-950">

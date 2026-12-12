@@ -20,6 +20,7 @@ export function workerBindings(): WorkerBindings {
 export function fetchApi(
   path: string,
   headers?: HeadersInit,
+  body?: string,
 ): Promise<Response> {
   const api = workerBindings().SCREELY_API;
   const origin = api
@@ -29,6 +30,8 @@ export function fetchApi(
 
   const request = new Request(new URL(path, origin), {
     headers,
+    method: body ? "POST" : "GET",
+    body,
     redirect: "manual",
     cache: "no-store",
     signal: AbortSignal.timeout(8000),

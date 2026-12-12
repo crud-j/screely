@@ -4,7 +4,10 @@ import { cache } from "react";
 import { fetchApi } from "../_server/api";
 
 type AppSummary = { slug: string; name: string; summary: string };
-type AppDetail = AppSummary & { description: string };
+type AppDetail = AppSummary & {
+  description: string;
+  developer_slug?: string | null;
+};
 type CatalogPage = { items: AppSummary[]; page: number; has_more: boolean };
 type CatalogResult<T> =
   { status: "ok"; data: T } | { status: "missing" } | { status: "unavailable" };
@@ -38,11 +41,15 @@ function isAppDetail(value: unknown): value is AppDetail {
   return (
     isAppSummary(value) &&
     "description" in value &&
-    typeof value.description === "string"
+    typeof value.description === "string" &&
+    (!("developer_slug" in value) ||
+      value.developer_slug === null ||
+      (typeof value.developer_slug === "string" &&
+        slugPattern.test(value.developer_slug)))
   );
 }
 
-async function readCatalog<T>(
+export async function readCatalog<T>(
   path: string,
   validate: (value: unknown) => value is T,
 ): Promise<CatalogResult<T>> {

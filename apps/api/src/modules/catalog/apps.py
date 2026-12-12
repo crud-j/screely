@@ -18,6 +18,7 @@ class AppSummary(BaseModel):
 
 class AppDetail(AppSummary):
     description: str
+    developer_slug: str | None = None
 
 
 class AppPage(BaseModel):
@@ -63,7 +64,7 @@ def find_app(connection: Connection, slug: str) -> AppDetail | None:
     row = (
         connection.execute(
             text("""
-                SELECT slug, name, summary, description
+                SELECT slug, name, summary, description, developer_slug
                 FROM public.apps
                 WHERE status = 'PUBLISHED' AND slug = :slug
             """),

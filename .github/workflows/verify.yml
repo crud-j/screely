@@ -70,7 +70,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @screely/web build
       - run: pnpm --filter @screely/web exec playwright install --with-deps chromium
-      - name: Verify identity and public catalog
+      - name: Verify identity, public catalog and submissions
         shell: bash
         run: |
           status="$(supabase status -o json)"
@@ -103,10 +103,11 @@ jobs:
 
           SCREELY_IDENTITY_TEST=1 \
             SCREELY_CATALOG_TEST=1 \
+            SCREELY_SUBMISSION_TEST=1 \
             SUPABASE_URL="$auth_url" \
             SUPABASE_PUBLISHABLE_KEY="$publishable_key" \
             SUPABASE_LOCAL_SERVICE_ROLE_KEY="$service_role_key" \
             SCREELY_API_URL=http://127.0.0.1:8787 \
-            pnpm --filter @screely/web test:e2e identity.spec.ts catalog.spec.ts --workers=1
+            pnpm --filter @screely/web test:e2e identity.spec.ts catalog.spec.ts submissions.spec.ts --workers=1
       - if: always()
         run: supabase stop
