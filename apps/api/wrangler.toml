@@ -18,3 +18,11 @@ name = "screely-api-local-db"
 [[env.local-db.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "00000000000000000000000000000000"
+
+[env.staging]
+name = "screely-api-staging"
+workers_dev = true
+
+[[env.staging.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "64d9786cce6c4b59b4001e0f605de1c6"
