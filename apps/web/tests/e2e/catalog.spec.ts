@@ -48,6 +48,33 @@ test("browses published apps without signing in", async ({ page, request }) => {
     "/apps",
   );
 
+  await page.goto("/categories");
+  await page.getByLabel("Find category").fill("prod");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("link", { name: "Productivity" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Productivity" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("category", { exact: true })).toHaveValue(
+    "productivity",
+  );
+  await page.goto("/tags/offline");
+  await expect(page.getByLabel("tag", { exact: true })).toHaveValue("offline");
+  await page.goto("/apps");
+  await page.getByLabel("Search apps").fill("Catalog QA App 21");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+    "Catalog QA App 21",
+  );
+  const urls = await request.get(new URL("/api/v1/sitemap", api).toString());
+  expect(urls.ok()).toBe(true);
+  const entries = await urls.json();
+  expect(entries).toContain("/apps/phase2-qa-app-01");
+  expect(entries).not.toContain("/apps/phase2-qa-draft");
+  expect(entries).not.toContain("/apps/phase2-qa-suspended");
+  expect(await (await request.get("/robots.txt")).text()).toContain(
+    "Disallow: /",
+  );
   const invalidPage = await request.get(
     new URL("/api/v1/apps?page=0", api).toString(),
   );

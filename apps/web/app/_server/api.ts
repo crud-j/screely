@@ -17,10 +17,10 @@ export function workerBindings(): WorkerBindings {
   }
 }
 
-export function fetchApi(
+export async function fetchApi(
   path: string,
   headers?: HeadersInit,
-  body?: string,
+  body?: string | ArrayBuffer,
 ): Promise<Response> {
   const api = workerBindings().SCREELY_API;
   const origin = api
@@ -28,13 +28,20 @@ export function fetchApi(
     : process.env.SCREELY_API_URL;
   if (!origin) throw new Error("Screely API binding is missing");
 
-  const request = new Request(new URL(path, origin), {
-    headers,
-    method: body ? "POST" : "GET",
-    body,
-    redirect: "manual",
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  return api ? api.fetch(request) : fetch(request);
+  for (let attempt = 0; ; attempt++) {
+    const target = new URL(path, origin);
+    if (attempt) target.searchParams.set("_retry", String(attempt));
+    const request = new Request(target, {
+      headers,
+      method: body ? "POST" : "GET",
+      body,
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const response = await (api ? api.fetch(request) : fetch(request));
+    if (body || response.status !== 503 || attempt >= 4) return response;
+    await response.arrayBuffer();
+    await new Promise((resolve) => setTimeout(resolve, 80 * (attempt + 1)));
+  }
 }

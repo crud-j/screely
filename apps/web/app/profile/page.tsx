@@ -34,6 +34,8 @@ export default async function ProfilePage() {
         </p>
       )}
       <nav className="grid gap-2 text-sm font-medium underline underline-offset-4">
+        <Link href="/dashboard/favorites">Favorites</Link>
+        <Link href="/dashboard/collections">My collections</Link>
         <Link prefetch={false} href="/dashboard/developer">
           Developer dashboard
         </Link>

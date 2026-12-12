@@ -41,3 +41,15 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Developer profiles and submission verification](12-change-records/2026-12-12_2143_developer-submissions.md).
 
 [Staging developer submissions rollout](12-change-records/2026-12-12_2154_staging-developer-submissions.md) covers the migration, Worker versions, two-account review and cleanup.
+
+[Phase 2 discovery and media design](3-architecture/TDD_DISCOVERY_2026-12-12.md) · [Discovery QA](08-testing/DISCOVERY_QA_2026-12-12.md).
+
+[Developer submissions merge and post-merge checks](12-change-records/2026-12-12_2206_merge-developer-submissions.md).
+
+[Phase 2 discovery implementation and verification](12-change-records/2026-12-12_2229_discovery.md).
+
+[Phase 2 discovery staging rollout](12-change-records/2026-12-12_2250_staging-discovery.md) covers private R2, Worker versions and hosted checks.
+
+[Phase 2 Worker reliability](12-change-records/2026-12-12_2309_worker-reliability.md) documents the CPU and concurrency fixes.
+
+[Worker staging verification](12-change-records/2026-12-12_2330_staging-worker-verification.md) covers the reliability regression and both browser runs.

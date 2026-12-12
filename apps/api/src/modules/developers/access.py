@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import database_engine, database_lock
+from database.hyperdrive import transaction
 from integrations.supabase.auth import SupabaseAuthUnavailable, verify_access_token
 from modules.users.routes import bearer, private_headers, unauthorized
 
@@ -38,21 +38,14 @@ async def workflow(
         )
         if actor is None:
             raise unauthorized()
-        if database_lock.locked():
-            raise unavailable
-        async with database_lock:
-            engine = database_engine(env.HYPERDRIVE)
-            try:
-                with engine.begin() as db:
-                    db.execute(text("SET LOCAL ROLE screely_workflow"))
-                    db.execute(
-                        text("SELECT set_config('request.jwt.claim.sub', :actor, true)"),
-                        {"actor": str(actor)},
-                    )
-                    response.headers.update(private_headers)
-                    yield db
-            finally:
-                engine.dispose()
+        async with transaction(env.HYPERDRIVE) as db:
+            db.execute(text("SET LOCAL ROLE screely_workflow"))
+            db.execute(
+                text("SELECT set_config('request.jwt.claim.sub', :actor, true)"),
+                {"actor": str(actor)},
+            )
+            response.headers.update(private_headers)
+            yield db
     except (SupabaseAuthUnavailable, SQLAlchemyError, OSError, ValueError) as error:
         raise unavailable from error
 
