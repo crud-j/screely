@@ -68,7 +68,8 @@ export async function signIn(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ email: email.trim(), password }),
-      redirect: "error",
+      // Keep credentialed requests on the configured origin.
+      redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
@@ -93,7 +94,7 @@ export async function signIn(
     dependency = "Screely API";
     const request = new Request(new URL("/api/v1/users/me", apiUrl), {
       headers: { Authorization: "Bearer " + credentials.access_token },
-      redirect: "error",
+      redirect: "manual",
       cache: "no-store",
       signal: AbortSignal.timeout(8000),
     });
