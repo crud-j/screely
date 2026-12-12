@@ -65,3 +65,5 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Footer video](12-change-records/2026-12-13_0105_footer-video.md) records the MP4 update and motion checks.
 
 [Footer video byte ranges](12-change-records/2026-12-13_0114_footer-video-ranges.md) records the media request handling for Safari compatibility.
+
+[Footer video on staging](12-change-records/2026-12-13_0119_footer-video-staging.md) records the live playback and byte-range checks.
