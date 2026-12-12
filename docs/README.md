@@ -59,3 +59,5 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Landing page staging release](12-change-records/2026-12-13_0033_landing-release.md) records architecture alignment, browser checks and rollback for PR #7.
 
 [Reduced-motion footer artwork](12-change-records/2026-12-13_0048_reduced-motion-footer.md) records the static artwork and motion preference checks.
+
+[Reduced-motion staging verification](12-change-records/2026-12-13_0057_reduced-motion-staging.md) records the hosted browser checks and rollback for PR #8.
