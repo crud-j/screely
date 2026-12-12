@@ -27,3 +27,5 @@ The [identity CI record](12-change-records/2026-12-12_1726_identity-ci.md) cover
 The [persistent identity session record](12-change-records/2026-12-12_1750_identity-session.md) covers profile refresh, session renewal, sign-out, and browser verification.
 
 The [staging identity session rollout](12-change-records/2026-12-12_1806_staging-identity-session.md) records the CI gate, live frontend version, and staging smoke checks.
+
+The [authenticated staging verification](12-change-records/2026-12-12_1820_staging-session-verification.md) records the successful browser reload, session renewal, and sign-out checks.
