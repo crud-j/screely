@@ -1,4 +1,3 @@
-import asyncio
 import logging
 from typing import Literal
 
@@ -6,11 +5,12 @@ from fastapi import FastAPI, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import check_database
+from database.hyperdrive import check_database, database_lock
+from modules.users.routes import router as users_router
 
 app = FastAPI(title="Screely API", version="0.1.0")
 logger = logging.getLogger(__name__)
-database_lock = asyncio.Lock()
+app.include_router(users_router)
 
 
 class Health(BaseModel):
@@ -29,7 +29,7 @@ async def readiness(request: Request, response: Response) -> Health:
     response.headers["Cache-Control"] = "no-store"
     env = request.scope.get("env")
     binding = getattr(env, "HYPERDRIVE", None)
-    if binding is not None:
+    if binding is not None and not database_lock.locked():
         try:
             async with database_lock:
                 if check_database(binding):

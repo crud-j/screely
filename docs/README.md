@@ -15,3 +15,11 @@ The [local database verification record](12-change-records/2026-12-12_1511_local
 The [hosted staging verification record](12-change-records/2026-12-12_1654_hosted-staging-readiness.md) covers the deployed API and its connection to Supabase through Cloudflare Hyperdrive.
 
 The numbered directories follow the architecture's documentation structure. The original master document is linked from `03-architecture/` and continues to live at its original path.
+
+[Phase 1 identity technical design](3-architecture/TDD_IDENTITY_PROFILE_2026-12-12.md) � [Identity verification checklist](08-testing/IDENTITY_PROFILE_QA_2026-12-12.md).
+
+[Phase 1 identity profile change record](12-change-records/2026-12-12_1535_identity-profile.md).
+
+The [staging identity rollout record](12-change-records/2026-12-12_1717_staging-identity.md) covers the foundation merge, deployed Worker versions, and two-account browser verification.
+
+The [identity CI record](12-change-records/2026-12-12_1726_identity-ci.md) covers the automated Supabase sign-in and profile-isolation check in GitHub Actions.

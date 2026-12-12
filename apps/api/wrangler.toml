@@ -23,6 +23,12 @@ id = "00000000000000000000000000000000"
 name = "screely-api-staging"
 workers_dev = true
 
+[env.staging.vars]
+SUPABASE_URL = "https://cqyubceblwtyquvwyxdx.supabase.co"
+
+[env.staging.secrets]
+required = ["SUPABASE_PUBLISHABLE_KEY"]
+
 [[env.staging.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "64d9786cce6c4b59b4001e0f605de1c6"
