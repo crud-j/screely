@@ -29,3 +29,11 @@ GRANT screely_catalog_reader TO screely_staging_worker WITH INHERIT FALSE, SET T
 ```
 
 After deploying the API, verify that `/api/v1/apps` returns HTTP 200 even on an empty catalog. Verify unpublished or missing slugs return HTTP 404.
+
+For developer submissions, apply revision `20261212_04` before deploying the API. Use the migration role to grant access to the restricted workflow functions and views.
+
+```sql
+GRANT screely_workflow TO screely_staging_worker WITH INHERIT FALSE, SET TRUE;
+```
+
+Keep Hyperdrive query caching disabled. Assign developer and moderator roles through trusted database administration in `public.user_roles`. Use separate accounts for review and follow the [submission checklist](../../../docs/08-testing/DEVELOPER_SUBMISSIONS_QA_2026-12-12.md).

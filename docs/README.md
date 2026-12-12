@@ -35,3 +35,9 @@ The [Phase 2 catalog design](3-architecture/TDD_PUBLIC_CATALOG_2026-12-12.md) de
 The [public catalog change record](12-change-records/2026-12-12_1850_public-catalog.md) records the Phase 2 implementation and local verification.
 
 The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-public-catalog.md) records the database migration, Worker versions, and signed-out browser verification.
+
+[Developer profiles and submissions design](3-architecture/TDD_DEVELOPER_SUBMISSIONS_2026-12-12.md) · [Submission QA](08-testing/DEVELOPER_SUBMISSIONS_QA_2026-12-12.md).
+
+[Developer profiles and submission verification](12-change-records/2026-12-12_2143_developer-submissions.md).
+
+[Staging developer submissions rollout](12-change-records/2026-12-12_2154_staging-developer-submissions.md) covers the migration, Worker versions, two-account review and cleanup.

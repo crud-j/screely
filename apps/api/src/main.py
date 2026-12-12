@@ -7,12 +7,16 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from database.hyperdrive import check_database, database_lock
 from modules.catalog.routes import router as catalog_router
+from modules.developers.routes import router as developers_router
+from modules.submissions.routes import router as submissions_router
 from modules.users.routes import router as users_router
 
 app = FastAPI(title="Screely API", version="0.1.0")
 logger = logging.getLogger(__name__)
 app.include_router(users_router)
 app.include_router(catalog_router)
+app.include_router(developers_router)
+app.include_router(submissions_router)
 
 
 class Health(BaseModel):
