@@ -19,7 +19,11 @@ test("browses published apps without signing in", async ({ page, request }) => {
   await expect(
     page.getByRole("heading", { name: "Application catalog" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(20);
+  await expect(
+    page
+      .getByRole("list", { name: "Catalog results" })
+      .getByRole("heading", { level: 2 }),
+  ).toHaveCount(20);
   await expect(page.getByText("Catalog QA Draft")).toHaveCount(0);
   await expect(page.getByText("Catalog QA Suspended")).toHaveCount(0);
   await expect(page.getByText("Catalog QA App 21")).toHaveCount(0);
