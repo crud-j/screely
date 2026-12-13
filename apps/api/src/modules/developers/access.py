@@ -1,5 +1,7 @@
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials
@@ -18,11 +20,11 @@ class SlugInput(BaseModel):
     slug: str = Field(max_length=80, pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-async def workflow(
+async def authenticated_actor(
     request: Request,
     response: Response,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
-) -> AsyncIterator[Connection]:
+) -> UUID:
     if credentials is None:
         raise unauthorized()
     env = request.scope.get("env")
@@ -38,16 +40,33 @@ async def workflow(
         )
         if actor is None:
             raise unauthorized()
+        response.headers.update(private_headers)
+        return actor
+    except (SupabaseAuthUnavailable, OSError, ValueError) as error:
+        raise unavailable from error
+
+
+Actor = Annotated[UUID, Depends(authenticated_actor)]
+
+
+@asynccontextmanager
+async def as_actor(request: Request, actor: UUID) -> AsyncIterator[Connection]:
+    env = request.scope["env"]
+    try:
         async with transaction(env.HYPERDRIVE) as db:
             db.execute(text("SET LOCAL ROLE screely_workflow"))
             db.execute(
                 text("SELECT set_config('request.jwt.claim.sub', :actor, true)"),
                 {"actor": str(actor)},
             )
-            response.headers.update(private_headers)
             yield db
-    except (SupabaseAuthUnavailable, SQLAlchemyError, OSError, ValueError) as error:
-        raise unavailable from error
+    except (SQLAlchemyError, OSError, ValueError) as error:
+        raise HTTPException(503, "Service unavailable.", headers=private_headers) from error
+
+
+async def workflow(request: Request, actor: Actor) -> AsyncIterator[Connection]:
+    async with as_actor(request, actor) as db:
+        yield db
 
 
 Database = Annotated[Connection, Depends(workflow, scope="function")]

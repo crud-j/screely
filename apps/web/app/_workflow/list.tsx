@@ -2,6 +2,7 @@ import { getTerms } from "../apps/catalog";
 import Link from "next/link";
 import { WorkflowForm } from "./form";
 import { Shell } from "./shell";
+import { OwnedApps } from "../_ownership/claims";
 import { loadWorkflow, type Attempt } from "./service";
 
 export type ListProps = { searchParams: Promise<{ page?: string }> };
@@ -30,6 +31,13 @@ export async function Submissions({
             >
               Submit an app
             </Link>
+          )}
+          {review ? (
+            <Link href="/admin/claims" className="underline">
+              Review app ownership
+            </Link>
+          ) : (
+            <OwnedApps page={page} />
           )}
           {review && (
             <Link href="/admin/publication" className="underline">

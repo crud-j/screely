@@ -100,6 +100,15 @@ export default async function Page({ params, searchParams }: Props) {
           )}
         </div>
         <SaveApp slug={app.slug} />
+        {!app.developer_slug && (
+          <Link
+            className="w-fit text-sm font-semibold underline"
+            prefetch={false}
+            href={"/dashboard/developer/claims?app=" + app.slug}
+          >
+            Claim this app
+          </Link>
+        )}
         {error ? (
           <p role="alert">Couldn’t save this app. Try again.</p>
         ) : saved ? (
