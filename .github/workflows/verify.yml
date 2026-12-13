@@ -107,6 +107,10 @@ jobs:
             --retry 60 --retry-delay 2 --retry-max-time 120 --retry-all-errors \
             http://127.0.0.1:8787/health/ready | jq -e '.status == "ok"'
 
+          # Exercise the uncached four-read target on a clean local Worker.
+          # Leave the event budget untouched for the browser journeys.
+          node scripts/verification/phase3a.mjs local
+
           SCREELY_IDENTITY_TEST=1 \
             SCREELY_CATALOG_TEST=1 \
             SCREELY_SUBMISSION_TEST=1 \

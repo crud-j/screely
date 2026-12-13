@@ -2,6 +2,48 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
+for (const width of [390, 1440]) {
+  test(`public pricing shows all three reserved terms at ${width}px`, async ({
+    page,
+  }) => {
+    // This read-only check also runs against either deployed development target.
+    // The mutating journey below always requires the isolated local fixtures.
+    const target = process.env.SCREELY_PRICING_TARGET;
+    test.skip(
+      process.env.SCREELY_SPONSOR_TEST !== "1" && !target,
+      "Requires pricing data",
+    );
+    const origin =
+      target === "staging"
+        ? "https://screely-web-staging.screely-staging.workers.dev"
+        : target === "localhost"
+          ? "http://localhost:3000"
+          : "";
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(origin + "/pricing");
+    const cards = page.getByRole("article");
+    await expect(cards).toHaveCount(3);
+    for (const [name, price, weight] of [
+      ["Silver", 19, 1],
+      ["Gold", 49, 2],
+      ["Diamond", 99, 4],
+    ] as const) {
+      const card = cards.filter({
+        has: page.getByRole("heading", { name, exact: true }),
+      });
+      await expect(card).toContainText(`$${price} USD / reserved month`);
+      await expect(card).toContainText(`Rotation weight ${weight}×`);
+    }
+    expect(
+      await page.locator("body").evaluate((body) => body.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.getByRole("link", { name: "Choose a verified app" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Sign in to Screely" }),
+    ).toBeVisible();
+  });
+}
+
 test("sponsors an app from review through a simulated refund", async ({
   page,
   browser,

@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Phase 3A staging payment, quotas and release checks](12-change-records/2026-12-13_1853_phase3a-staging.md)
+
 [Phase 3A tax handling and staging checks](12-change-records/2026-12-13_1828_phase3a-checkout.md)
 
 [Phase 3A shared limits, read performance and Polar sandbox](12-change-records/2026-12-13_1758_phase3a-reliability.md)
