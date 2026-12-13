@@ -30,6 +30,13 @@ export function Shell({
           Subscriptions
         </Link>
       </nav>
+      <Link
+        className="text-sm underline"
+        href="/dashboard/notifications"
+        prefetch={false}
+      >
+        Sponsorship notices
+      </Link>
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {children}
     </main>

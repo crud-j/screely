@@ -12,6 +12,7 @@ from modules.developers.routes import router as developers_router
 from modules.discovery.routes import router as discovery_router
 from modules.media.routes import router as media_router
 from modules.ownership.routes import router as ownership_router
+from modules.sponsorships.notices import router as notices_router
 from modules.sponsorships.reservations import router as reservations_router
 from modules.sponsorships.rotation import router as rotation_router
 from modules.sponsorships.routes import router as sponsorships_router
@@ -28,6 +29,7 @@ app.include_router(catalog_router)
 app.include_router(developers_router)
 app.include_router(submissions_router)
 app.include_router(ownership_router)
+app.include_router(notices_router)
 app.include_router(reservations_router)
 app.include_router(rotation_router)
 app.include_router(sponsorships_router)

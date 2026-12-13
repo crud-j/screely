@@ -17,6 +17,12 @@ export async function sponsorAction(
     dest = "/dashboard/sponsorships";
   if (id && !uuid.test(id)) return "Check the campaign.";
   switch (action) {
+    case "read":
+      if (!id) return "Choose a notice.";
+      path = "notifications/" + id + "/read";
+      body = {};
+      dest = "/dashboard/notifications";
+      break;
     case "checkout":
     case "cancel":
       if (!id || !uuid.test(v("placement"))) return "Invalid placement.";

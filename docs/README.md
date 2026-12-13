@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Sponsorship notifications and delivery](12-change-records/2026-12-13_1407_notices.md)
+
 [Private sponsor reporting](12-change-records/2026-12-13_1400_reports.md)
 
 [Catalog sponsorship rotation](12-change-records/2026-12-13_1355_rotation.md)
