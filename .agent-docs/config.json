@@ -28,6 +28,7 @@
   },
   "templates": {
     "technical-design": "standard",
+    "decision-record": "standard",
     "qa-checklist": "standard",
     "change": "standard"
   },

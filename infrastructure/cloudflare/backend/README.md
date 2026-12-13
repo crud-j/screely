@@ -1,5 +1,15 @@
 # Backend Worker and Hyperdrive
 
+**Created:** 2026-12-12 15:12 (Asia/Manila) · **Last updated:** 2026-12-13 21:38 (Asia/Manila)
+
+## Phase 3B payment isolation
+
+Use the [inventory and checkout procedure](../../../docs/01-project/development.md#run-sponsorship-pricing-locally) before changing any environment. Stop if the inventory exits nonzero. Staging requires separate authorization and defaults to paused. Keep `SIMULATED_CHECKOUT_ENABLED` off during rollout and rollback. Only the literal string `true` permits new simulated checkout in an allowed environment. Keep `SIMULATOR_KEY`, schedules, queue bindings and the limiter namespace in place. The public Worker forwards no provider access tokens or product IDs. The existing historical webhook secret is limited to the callback route.
+
+Deploy compatible private, public and web Workers in order. Verify historical access, scheduled work, signed displays and the absence of hosted traffic before reopening simulation. Do not revert to a version capable of initiating or polling hosted sessions. Prefer a forward fix when isolation is uncertain. See the [provider decision proposal](../../../docs/11-decisions/ADR-014_sponsorship-payments_2026-12-13.md).
+
+## Configuration
+
 [`apps/api/wrangler.toml`](../../../apps/api/wrangler.toml) is the active Wrangler configuration. The default environment runs liveness checks offline. The `local-db` environment uses Wrangler's local Hyperdrive emulation with `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` supplied in the shell.
 
 For each shared environment, provision Hyperdrive using that environment's direct Supabase PostgreSQL endpoint and a least-privilege runtime role. In both `apps/api/wrangler.toml` and `apps/api/edge.toml`, define the named environment and its `[[env.<name>.hyperdrive]]` entry. Set `binding = "HYPERDRIVE"` and set `id` to that environment's Hyperdrive configuration ID. Configure account, routes and secrets in Cloudflare. Verify readiness in staging before routing production traffic.
@@ -20,7 +30,7 @@ The staging environment binds `HYPERDRIVE` to `screely-staging-postgres`, which 
 
 Set the staging Supabase publishable key with `pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY -c edge.toml --env staging` from `apps/api`. The staging Supabase URL is set in Wrangler. From that directory deploy the private FastAPI binding first with `uv run --locked pywrangler deploy --env staging`, then the public API with `pnpm exec wrangler deploy -c edge.toml --env staging`. Both configs must reference the same Hyperdrive ID. The existing API owns the RequestLimits namespace, queue consumer, schedule and secrets. The private Worker requires this namespace and has no public route. Serve both locally with `pnpm --filter @screely/api dev --env local-db --local --test-scheduled` from the repository root.
 
-The API uses [node-postgres on Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/) for readiness, current plans, the first unfiltered catalog page and active sponsorships. The default, filtered and private paths must agree on visibility. Roll back to the prior Python API deployment if a contract check fails. Retain the private binding until rollback is verified.
+The API uses [node-postgres on Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/) for readiness, current plans, the first unfiltered catalog page and active sponsorships. The default, filtered and private paths must agree on visibility. On a contract failure, follow the payment isolation rules above and retain the private binding until rollback is verified.
 
 The hosted readiness check should return HTTP 200 with `{"status":"ok"}` and `Cache-Control: no-store`. [Staging API readiness](https://screely-api-staging.screely-staging.workers.dev/health/ready).
 
