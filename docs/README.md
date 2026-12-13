@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Phase 3A deployment and performance results](12-change-records/2026-12-13_1910_phase3a-verification.md)
+
 [Phase 3A Worker route preparation](12-change-records/2026-12-13_1858_phase3a-routing.md)
 
 [Phase 3A staging payment, quotas and release checks](12-change-records/2026-12-13_1853_phase3a-staging.md)

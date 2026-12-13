@@ -14,6 +14,23 @@ The Next.js app runs on `http://localhost:3000`. Wrangler serves FastAPI on `htt
 
 See [environment variable names](../../.env.example) and the [database setup](../04-database/development.md). Next.js reads web configuration from `apps/web/.env.local` when needed. The Python Worker reads its runtime bindings from Wrangler. The initial web page and API liveness do not require credentials.
 
+## Run sponsorship pricing locally
+
+Start [local Supabase and migrations](../04-database/development.md) first. Keep the API variables in ignored `apps/api/.dev.vars.local-db`. Use local `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and a random `SIMULATOR_KEY` of at least 32 characters. The [environment template](../../.env.example) lists five Polar variables. Fill those only for hosted [sandbox](https://polar.sh/docs/integrate/sandbox) testing. The reserved live credential names are unused. Local notice delivery uses capture and needs no Resend key.
+
+Set the local Hyperdrive connection in the API shell as described in the database guide. Start the API and web in separate terminals.
+
+```sh
+pnpm --filter @screely/api dev --env local-db --local --test-scheduled
+pnpm --filter @screely/web dev
+```
+
+Wait for `http://127.0.0.1:8787/health/ready` to return HTTP 200. Set `SCREELY_API_URL` in `apps/web/.env.local` to `http://127.0.0.1:8787` and use local Supabase settings there. Restart Next.js after changing its environment. Open [pricing](http://127.0.0.1:3000/pricing) and stay on that hostname for sign-in and the sandbox return. The three prices are USD 19, 49 and 99 per reserved calendar month. Only the verified owner of a reviewed campaign with a valid hold can open checkout.
+
+The staging webhook handles staging orders. To test local reconciliation after a sandbox payment, trigger the local schedule at `http://127.0.0.1:8787/__scheduled` in test mode and refresh subscriptions. Local and staging records remain separate. Use synthetic data and the published sandbox card. Keep payment details and checkout URLs out of logs.
+
+Run `node scripts/verification/phase3a.mjs local` to measure four simultaneous uncached reads. With a fresh 60-second event window, add `--burst` to check 120 invalid events and ten throttled requests. Avoid other catalog traffic during the probe. A nonzero exit is a failed probe. The [staging verification record](../12-change-records/2026-12-13_1910_phase3a-verification.md) includes startup and sustained samples.
+
 ## Verify the workspace
 
 ```sh
