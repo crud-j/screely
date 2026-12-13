@@ -17,6 +17,37 @@ export async function sponsorAction(
     dest = "/dashboard/sponsorships";
   if (id && !uuid.test(id)) return "Check the campaign.";
   switch (action) {
+    case "checkout":
+    case "cancel":
+      if (!id || !uuid.test(v("placement"))) return "Invalid placement.";
+      path = "placements/" + v("placement") + "/" + action;
+      body = action === "checkout" ? { key: v("key") } : {};
+      dest = "/dashboard/subscriptions";
+      break;
+    case "change-plan":
+    case "cancel-renewal":
+      if (!id) return "Choose a campaign.";
+      path = "subscriptions/" + id + "/" + action;
+      body = action === "change-plan" ? { plan: v("plan") } : {};
+      dest = "/dashboard/subscriptions";
+      break;
+    case "outcome":
+    case "refund":
+    case "reconcile":
+      if (action !== "reconcile" && !id) return "Choose a payment.";
+      path =
+        action === "outcome"
+          ? "test/payments/" + id + "/outcome"
+          : "admin/payments/" +
+            (action === "refund" ? id + "/refund" : "reconcile");
+      body =
+        action === "outcome"
+          ? { key: v("key"), result: v("result"), delay: form.has("delay") }
+          : action === "refund"
+            ? { reason: v("reason") }
+            : {};
+      dest = "/admin/payments";
+      break;
     case "reserve":
     case "renew":
     case "leave": {

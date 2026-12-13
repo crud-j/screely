@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Isolated sponsorship checkout](12-change-records/2026-12-13_1350_simulation.md)
+
 [Sponsorship dates and allocation](12-change-records/2026-12-13_1343_reservations.md)
 
 [Sponsorship pricing and campaign review](12-change-records/2026-12-13_1336_campaigns.md)

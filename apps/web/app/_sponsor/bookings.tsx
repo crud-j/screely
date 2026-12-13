@@ -2,6 +2,7 @@ import { loadWorkflow } from "../_workflow/service";
 import { button } from "./cards";
 import { SponsorForm } from "./form";
 import { Calendar, Time } from "./calendar";
+import Link from "next/link";
 
 export type Booking = {
   id: string;
@@ -44,6 +45,19 @@ export async function Bookings({
           {b.status === "HELD" && b.deadline && (
             <p>
               Checkout deadline <Time value={b.deadline} countdown />
+              {approved && (
+                <Link
+                  className="block underline mt-2"
+                  href={
+                    "/dashboard/sponsorships/" +
+                    id +
+                    "/checkout?placement=" +
+                    b.id
+                  }
+                >
+                  Simulate checkout
+                </Link>
+              )}
             </p>
           )}
           {b.status === "WAITING" && (
