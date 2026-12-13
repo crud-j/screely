@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Phase 3A release checks and pricing](12-change-records/2026-12-13_2002_phase3a-release.md)
+
 [Private Worker registration](12-change-records/2026-12-13_1946_core-handler.md)
 
 [Clean Python Worker builds](12-change-records/2026-12-13_1940_pywrangler.md)
