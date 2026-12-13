@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Sponsored-event validation and staging burst check](12-change-records/2026-12-13_1558_burst-limit-verification.md)
+
 [Phase 3A release rehearsal](12-change-records/2026-12-13_1417_rehearsal.md)
 
 [Sponsorship notifications and delivery](12-change-records/2026-12-13_1407_notices.md)
