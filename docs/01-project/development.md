@@ -27,7 +27,7 @@ pnpm --filter @screely/web dev
 
 Wait for `http://127.0.0.1:8787/health/ready` to return HTTP 200. Set `SCREELY_API_URL` in `apps/web/.env.local` to `http://127.0.0.1:8787` and use local Supabase settings there. Restart Next.js after changing its environment. Open [pricing](http://127.0.0.1:3000/pricing) and stay on that hostname for sign-in and the sandbox return. The three prices are USD 19, 49 and 99 per reserved calendar month. Only the verified owner of a reviewed campaign with a valid hold can open checkout.
 
-The staging webhook handles staging orders. To test local reconciliation after a sandbox payment, trigger the local schedule at `http://127.0.0.1:8787/__scheduled` in test mode and refresh subscriptions. Local and staging records remain separate. Use synthetic data and the published sandbox card. Keep payment details and checkout URLs out of logs.
+The staging webhook handles staging orders. To test local reconciliation after a sandbox payment, trigger the local schedule at `http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*` in test mode and refresh subscriptions. Local and staging records remain separate. Use synthetic data and the published sandbox card. Keep payment details and checkout URLs out of logs.
 
 Run `node scripts/verification/phase3a.mjs local` to measure four simultaneous uncached reads. With a fresh 60-second event window, add `--burst` to check 120 invalid events and ten throttled requests. Avoid other catalog traffic during the probe. A nonzero exit is a failed probe. The [staging verification record](../12-change-records/2026-12-13_1910_phase3a-verification.md) includes startup and sustained samples.
 

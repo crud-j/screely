@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Local scheduled handler verification](12-change-records/2026-12-13_1912_local-schedule.md)
+
 [Phase 3A deployment and performance results](12-change-records/2026-12-13_1910_phase3a-verification.md)
 
 [Phase 3A Worker route preparation](12-change-records/2026-12-13_1858_phase3a-routing.md)
