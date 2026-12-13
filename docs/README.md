@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Phase 3A release rehearsal](12-change-records/2026-12-13_1417_rehearsal.md)
+
 [Sponsorship notifications and delivery](12-change-records/2026-12-13_1407_notices.md)
 
 [Private sponsor reporting](12-change-records/2026-12-13_1400_reports.md)

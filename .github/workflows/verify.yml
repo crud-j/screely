@@ -70,7 +70,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @screely/web build
       - run: pnpm --filter @screely/web exec playwright install --with-deps chromium
-      - name: Verify identity, public catalog, submissions and app ownership
+      - name: Verify identity, catalog, ownership and simulated sponsorships
         shell: bash
         run: |
           status="$(supabase status -o json)"
@@ -92,8 +92,12 @@ jobs:
           supabase db query --local --yes --file supabase/fixtures/catalog.sql
 
           export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="$database_url"
+          simulator_key="$(openssl rand -hex 32)"
+          echo "::add-mask::$simulator_key"
           setsid pnpm --filter @screely/api dev --env local-db --local \
+            --test-scheduled \
             --show-interactive-dev-session false \
+            --var "SIMULATOR_KEY:$simulator_key" \
             --var "SUPABASE_URL:$auth_url" \
             --var "SUPABASE_PUBLISHABLE_KEY:$publishable_key" </dev/null &
           worker_pid=$!
@@ -107,10 +111,11 @@ jobs:
             SCREELY_CATALOG_TEST=1 \
             SCREELY_SUBMISSION_TEST=1 \
             SCREELY_OWNERSHIP_TEST=1 \
+            SCREELY_SPONSOR_TEST=1 \
             SUPABASE_URL="$auth_url" \
             SUPABASE_PUBLISHABLE_KEY="$publishable_key" \
             SUPABASE_LOCAL_SERVICE_ROLE_KEY="$service_role_key" \
             SCREELY_API_URL=http://127.0.0.1:8787 \
-            pnpm --filter @screely/web test:e2e identity.spec.ts catalog.spec.ts submissions.spec.ts ownership.spec.ts --workers=1
+            pnpm --filter @screely/web test:e2e identity.spec.ts catalog.spec.ts submissions.spec.ts ownership.spec.ts sponsorship.spec.ts --workers=1
       - if: always()
         run: supabase stop
