@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
-for (const width of [390, 1440]) {
+for (const width of [390, 768, 1440]) {
   test(`public pricing shows all three reserved terms at ${width}px`, async ({
     page,
   }) => {
@@ -50,7 +50,31 @@ for (const width of [390, 1440]) {
         });
         await expect(card).toContainText(`$${price} USD / reserved month`);
         await expect(card).toContainText(`Rotation weight ${weight}×`);
+        const benefits = card.getByRole("list", {
+          name: `Included with ${name}`,
+        });
+        await expect(benefits.getByRole("listitem")).toHaveText([
+          weight === 1
+            ? "Standard rotation weight"
+            : `${weight}× Silver’s chance to appear first`,
+          "First-page catalog rotation",
+          "Your own headline",
+          "One approved app screenshot",
+          "Impressions, clicks and click rate",
+          "7-day priority renewal window",
+        ]);
+        const heading = await card.getByRole("heading").boundingBox();
+        const amount = await card
+          .getByText(`$${price}`, { exact: true })
+          .boundingBox();
+        expect(amount!.y).toBeGreaterThanOrEqual(heading!.y + heading!.height);
       }
+      await expect(
+        page.getByText(/No plan guarantees a position/),
+      ).toBeVisible();
+      await expect(
+        page.getByText(/within 24 hours of reserving/),
+      ).toBeVisible();
       expect(
         await page.locator("body").evaluate((body) => body.scrollWidth),
       ).toBeLessThanOrEqual(width);
