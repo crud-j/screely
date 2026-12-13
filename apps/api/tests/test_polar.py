@@ -1,33 +1,16 @@
 import asyncio
 import base64
 import hmac
+import json
 import time
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
 from modules.sponsorships import polar
-from modules.sponsorships.polar import configured, order_result, signed
-
-
-def test_sandbox_requires_all_bindings_and_never_runs_in_production() -> None:
-    env = SimpleNamespace(
-        SCREELY_ENV="staging",
-        POLAR_SANDBOX_TOKEN="test",
-        POLAR_SANDBOX_WEBHOOK_SECRET="test",
-        POLAR_GOLD_PRODUCT="test",
-        POLAR_SILVER_PRODUCT="test",
-        POLAR_DIAMOND_PRODUCT="test",
-    )
-    assert configured(env)
-    env.SCREELY_ENV = "production"
-    assert not configured(env)
-    env.SCREELY_ENV = "local-db"
-    del env.POLAR_GOLD_PRODUCT
-    assert not configured(env)
+from modules.sponsorships.polar import order_result, signed
 
 
 def test_standard_webhooks_rejects_stale_or_changed_payload() -> None:
@@ -111,11 +94,10 @@ def test_taxed_checkout_and_full_refund(
         currency="usd",
         product_id=str(item["product"]),
     )
-    session = dict(**amounts, id=str(item["checkout"]), amount=1900, tax_behavior=behavior)
     order = dict(
         **amounts,
         id=str(item["provider_order"]),
-        checkout_id=session["id"],
+        checkout_id=str(item["checkout"]),
         created_at="2026-12-13T00:00:00Z",
         status="paid",
         paid=True,
@@ -126,23 +108,49 @@ def test_taxed_checkout_and_full_refund(
         refundable_amount=net,
         refundable_tax_amount=tax,
     )
-    env = object()
-    calls = AsyncMock(side_effect=[{"items": [order]}, session, {}])
-    db = MagicMock()
-    db.return_value.__aenter__.return_value = MagicMock()
-    monkeypatch.setattr(polar, "jobs", db)
-    monkeypatch.setattr(polar, "provider", calls)
-    asyncio.run(polar.sync_item(env, item))
-    calls.assert_awaited_with(
-        env, "refunds/", {"order_id": order["id"], "reason": "customer_request", "amount": net}
-    )
     refund = {**order, "status": "refunded", "refunded_amount": net, "refunded_tax_amount": tax}
     assert order_result(refund, item) == "REFUNDED"
     for wrong in ({"refunded_amount": net - 1}, {"refunded_tax_amount": 0}):
         with pytest.raises(HTTPException):
             order_result({**refund, **wrong}, item)
-    session["tax_behavior"] = "exclusive" if behavior == "inclusive" else "inclusive"
-    monkeypatch.setattr(polar, "provider", AsyncMock(return_value=session))
-    with pytest.raises(HTTPException, match="Taxed order"):
-        asyncio.run(polar.resolve(env, item, "wrong-tax", order))
-    db.assert_called_once()
+    secret = "historical-webhook-test" * 2
+    key = "event-" + behavior
+    stamp = str(int(time.time()))
+    db = MagicMock()
+    jobs = MagicMock()
+    jobs.return_value.__aenter__.return_value = db
+    monkeypatch.setattr(polar, "jobs", jobs)
+    query = MagicMock(return_value=[item])
+    monkeypatch.setattr(polar, "rows", query)
+
+    async def deliver(kind: str, data: dict[str, object]) -> None:
+        raw = json.dumps({"type": kind, "data": data}).encode()
+        digest = hmac.digest(secret.encode(), f"{key}.{stamp}.".encode() + raw, "sha256")
+        headers = [
+            (b"webhook-id", key.encode()),
+            (b"webhook-timestamp", stamp.encode()),
+            (b"webhook-signature", b"v1," + base64.b64encode(digest)),
+        ]
+        request = Request(
+            {
+                "type": "http",
+                "env": MagicMock(POLAR_SANDBOX_WEBHOOK_SECRET=secret),
+                "headers": headers,
+            },
+        )
+        request._body = raw
+        assert await polar.webhook(request, "staging") == {"ok": True}
+
+    item["status"] = "PROCESSING"
+    with pytest.raises(HTTPException, match="requires review"):
+        asyncio.run(deliver("order.paid", order))
+    item["status"] = "PAID"
+    asyncio.run(deliver("order.paid", order))
+    with pytest.raises(HTTPException, match="requires review"):
+        asyncio.run(deliver("order.refunded", refund))
+    item["refunded_at"] = time.time()
+    asyncio.run(deliver("order.refunded", refund))
+    with pytest.raises(HTTPException, match="requires review"):
+        asyncio.run(deliver("order.paid", order))
+    assert all(call.args[1].startswith("SELECT ") for call in query.call_args_list)
+    assert not db.mock_calls

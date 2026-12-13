@@ -23,7 +23,6 @@ export async function sponsorAction(
       body = {};
       dest = "/dashboard/notifications";
       break;
-    case "polar":
     case "checkout":
     case "cancel":
       if (!id || !uuid.test(v("placement"))) return "Invalid placement.";
@@ -109,11 +108,5 @@ export async function sponsorAction(
       : "Check the details and try again.";
   }
   if (action === "card") dest += "/" + (await response.json()).id;
-  if (action === "polar") {
-    const { url } = await response.json();
-    if (typeof url !== "string" || !url.startsWith("https://sandbox.polar.sh/"))
-      return "The test checkout link was invalid.";
-    redirect(url);
-  }
   redirect(dest);
 }

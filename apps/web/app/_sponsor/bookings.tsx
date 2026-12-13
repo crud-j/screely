@@ -15,7 +15,7 @@ export type Booking = {
   ends: string;
   deadline: string | null;
   renewable: boolean;
-  polar_enabled?: boolean;
+  checkout_enabled: boolean;
   polar_pending?: boolean;
   polar?: boolean;
   refund_pending?: boolean;
@@ -49,7 +49,7 @@ export async function Bookings({
           {b.status === "HELD" && b.deadline && (
             <p>
               Checkout deadline <Time value={b.deadline} countdown />
-              {approved && (
+              {approved && b.checkout_enabled ? (
                 <Link
                   className="block underline mt-2"
                   href={
@@ -61,6 +61,8 @@ export async function Bookings({
                 >
                   Test checkout
                 </Link>
+              ) : (
+                <span className="block">Test checkout is unavailable.</span>
               )}
             </p>
           )}

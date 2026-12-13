@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
+import { registerHooks } from "node:module";
 import test from "node:test";
 import { draw, publicPath, read } from "../edge/reads.mjs";
 
@@ -8,6 +9,74 @@ const request = (path, method = "GET") =>
 const path = "/api/v1/sponsored-apps";
 const key = randomUUID();
 const sandbox = { SCREELY_ENV: "staging", SIMULATOR_KEY: key };
+
+test("legacy payment credentials never reach jobs or checkout", async () => {
+  const hooks = registerHooks({
+    resolve(name, context, next) {
+      return name === "cloudflare:workers"
+        ? {
+            shortCircuit: true,
+            url: "data:text/javascript,export class DurableObject {}",
+          }
+        : next(name, context);
+    },
+  });
+  try {
+    const { default: worker } = await import("../edge/worker.mjs");
+    const env = {
+      ...sandbox,
+      SIMULATED_CHECKOUT_ENABLED: "false",
+      POLAR_SANDBOX_TOKEN: "unused",
+      POLAR_GOLD_PRODUCT: "unused",
+      POLAR_SANDBOX_WEBHOOK_SECRET: "historical",
+      CORE: { serve: (_, config) => JSON.parse(config), run_jobs: JSON.parse },
+    };
+    const action = request("/api/v1/placements/test/checkout", "POST");
+    action.headers.set("SIMULATED_CHECKOUT_ENABLED", "true");
+    assert.deepEqual(worker.fetch(action, env), {
+      ...sandbox,
+      SIMULATED_CHECKOUT_ENABLED: "false",
+    });
+    assert.deepEqual(worker.scheduled({}, env), sandbox);
+    assert.deepEqual(
+      worker.fetch(request("/api/v1/webhooks/payments/polar", "POST"), env),
+      {
+        ...sandbox,
+        POLAR_SANDBOX_WEBHOOK_SECRET: "historical",
+      },
+    );
+  } finally {
+    hooks.deregister();
+  }
+});
+
+test("pausing checkout leaves signed displays available", async () => {
+  const env = {
+    ...sandbox,
+    SIMULATED_CHECKOUT_ENABLED: "false",
+    REQUEST_LIMITS: {
+      idFromName: String,
+      get: () => ({ admit: async () => true }),
+    },
+  };
+  const r = await read(path, request(path), env, null, async () => [
+    {
+      slug: "sample",
+      weight: 1,
+      placement: randomUUID(),
+      version: randomUUID(),
+    },
+  ]);
+  assert.equal(r.status, 200);
+  const [{ reference }] = await r.json();
+  const [raw, mac] = reference.split(".");
+  assert.equal(
+    mac,
+    createHmac("sha256", key)
+      .update("display:" + Buffer.from(raw, "hex"))
+      .digest("hex"),
+  );
+});
 
 test("only known, unfiltered GETs use the public reader", () => {
   for (const url of [

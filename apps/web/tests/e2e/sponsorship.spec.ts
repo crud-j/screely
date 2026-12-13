@@ -34,6 +34,10 @@ for (const width of [390, 1440]) {
       await expect(
         page.locator('[data-theme="' + theme + '"] main'),
       ).toBeVisible();
+      await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+      await expect(
+        page.getByText(/one calendar month.*Renew manually/),
+      ).toBeVisible();
       const cards = page.getByRole("article");
       await expect(cards).toHaveCount(3);
       for (const [name, price, weight] of [
@@ -205,11 +209,20 @@ INSERT INTO public.apps(slug,name,summary,description,status,published_at) VALUE
     await page.getByLabel("Start in your local time").fill(localDate);
     await page.getByRole("button", { name: "Reserve dates" }).click();
     await page.getByRole("link", { name: "Test checkout" }).click();
+    await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Polar|hosted/i }),
+    ).toHaveCount(0);
     await page
       .getByRole("button", { name: "Submit simulated payment" })
       .click();
     await expect(page.getByText(/Order .*PROCESSING/)).toBeVisible();
+    await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /resume|checkout/i }),
+    ).toHaveCount(0);
     await admin.goto("/admin/payments");
+    await expect(admin.getByText(/Simulated payments only/)).toBeVisible();
     await admin.getByRole("button", { name: "Decline payment" }).click();
     await expect(admin.getByText(/DECLINED/)).toBeVisible();
     await page.reload();

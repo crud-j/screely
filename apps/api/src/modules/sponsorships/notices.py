@@ -18,7 +18,7 @@ from dependencies.limits import write_limit
 from modules.developers.access import Database
 from modules.discovery.routes import Row, changed, rows
 from modules.sponsorships.routes import Page
-from modules.sponsorships.simulation import Sandbox
+from modules.sponsorships.simulation import Sandbox, enabled
 
 router = APIRouter(prefix="/api/v1", tags=["notifications"])
 
@@ -43,13 +43,6 @@ async def jobs(env: Any) -> AsyncIterator[Connection]:
     async with transaction(env.HYPERDRIVE) as db:
         db.execute(text("SET LOCAL ROLE screely_jobs"))
         yield db
-
-
-def enabled(env: Any) -> bool:
-    return (
-        getattr(env, "SCREELY_ENV", None) in {"local-db", "ci", "staging"}
-        and len(getattr(env, "SIMULATOR_KEY", "") or "") >= 32
-    )
 
 
 async def tick(env: Any) -> None:

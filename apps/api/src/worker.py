@@ -7,7 +7,6 @@ from workers import Response, WorkerEntrypoint, asgi
 
 from main import app
 from modules.sponsorships.notices import consume, tick
-from modules.sponsorships.polar import reconcile_polar
 
 
 class Default(WorkerEntrypoint):
@@ -28,9 +27,7 @@ class Default(WorkerEntrypoint):
         return await asgi.fetch(app, request, self._bindings(config), self.ctx)
 
     async def run_jobs(self, config: str) -> None:
-        env = self._bindings(config)
-        await tick(env)
-        await reconcile_polar(env)
+        await tick(self._bindings(config))
 
     async def deliver(self, config: str, notice: str) -> None:
         await consume(self._bindings(config), UUID(notice))

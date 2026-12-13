@@ -21,6 +21,7 @@ name = "screely-api-local-db"
 
 [env.local-db.vars]
 SCREELY_ENV = "local-db"
+SIMULATED_CHECKOUT_ENABLED = "true"
 
 [[env.local-db.durable_objects.bindings]]
 name = "REQUEST_LIMITS"
@@ -73,6 +74,7 @@ max_batch_timeout = 5
 # Use default edge placement for the single-round-trip public catalog.
 [env.staging.vars]
 SCREELY_ENV = "staging"
+SIMULATED_CHECKOUT_ENABLED = "false"
 SUPABASE_URL = "https://cqyubceblwtyquvwyxdx.supabase.co"
 
 [env.staging.secrets]

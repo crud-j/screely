@@ -77,7 +77,7 @@ export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
               <Link href="/dashboard/sponsorships/new">
                 Choose a verified app <span aria-hidden="true">→</span>
               </Link>
-              <p>Sandbox checkout only. No real charges.</p>
+              <p>Simulated payments only. No real charges.</p>
             </div>
           </>
         ) : (
@@ -97,8 +97,9 @@ export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
           <div>
             <h2>When you pay</h2>
             <p>
-              After approval, you have 24 hours to pay once a spot is reserved.
-              Each renewal requires a new booking.
+              Each booking covers one calendar month. You have 24 hours to
+              complete test checkout after reserving a spot. Renew manually by
+              booking another month.
             </p>
           </div>
         </section>

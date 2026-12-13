@@ -47,21 +47,14 @@ export default async function Subscriptions({
                   Order {b.order_id} · {b.payment_status}
                 </p>
               )}
-              {b.polar && b.status === "PROCESSING" && (
-                <Link
-                  className={button}
-                  href={
-                    "/dashboard/sponsorships/" +
-                    b.campaign +
-                    "/checkout?placement=" +
-                    b.id
-                  }
-                >
-                  Resume Polar checkout
-                </Link>
-              )}
-              {b.refund_pending && !b.refunded_at && (
-                <p>Polar sandbox refund requested. Awaiting confirmation.</p>
+              {b.polar && (
+                <p>
+                  Historical sandbox order ·{" "}
+                  {b.payment_status === "PROCESSING" ||
+                  (b.refund_pending && !b.refunded_at)
+                    ? "Pending review"
+                    : "Read only"}
+                </p>
               )}
               {b.refunded_at && (
                 <p>
@@ -73,22 +66,26 @@ export default async function Subscriptions({
                   <p>
                     Payment due <Time value={b.deadline} countdown />
                   </p>
-                  <Link
-                    className={button}
-                    href={
-                      "/dashboard/sponsorships/" +
-                      b.campaign +
-                      "/checkout?placement=" +
-                      b.id
-                    }
-                  >
-                    {b.payment_status === "DECLINED"
-                      ? "Retry payment"
-                      : "Test checkout"}
-                  </Link>
+                  {b.checkout_enabled ? (
+                    <Link
+                      className={button}
+                      href={
+                        "/dashboard/sponsorships/" +
+                        b.campaign +
+                        "/checkout?placement=" +
+                        b.id
+                      }
+                    >
+                      {b.payment_status === "DECLINED"
+                        ? "Retry payment"
+                        : "Test checkout"}
+                    </Link>
+                  ) : (
+                    <p>Test checkout is unavailable.</p>
+                  )}
                 </>
               )}
-              {b.status === "PAID" && (
+              {!b.polar && b.status === "PAID" && (
                 <>
                   <p>
                     {b.stopped
@@ -117,22 +114,23 @@ export default async function Subscriptions({
                   )}
                 </>
               )}
-              {["HELD", "PAID", "WAITING"].includes(b.status) && (
-                <details>
-                  <summary className="cursor-pointer">
-                    Cancel this booking
-                  </summary>
-                  <SponsorForm action="cancel" id={b.campaign}>
-                    <input name="placement" value={b.id} type="hidden" />
-                    <p>
-                      Before the start, you receive a full refund for paid
-                      dates. After the start, this term continues until expiry
-                      without a partial refund.
-                    </p>
-                    <button className={button}>Confirm cancellation</button>
-                  </SponsorForm>
-                </details>
-              )}
+              {(!b.polar || b.payment_status === "DECLINED") &&
+                ["HELD", "PAID", "WAITING"].includes(b.status) && (
+                  <details>
+                    <summary className="cursor-pointer">
+                      Cancel this booking
+                    </summary>
+                    <SponsorForm action="cancel" id={b.campaign}>
+                      <input name="placement" value={b.id} type="hidden" />
+                      <p>
+                        Before the start, you receive a full refund for paid
+                        dates. After the start, this term continues until expiry
+                        without a partial refund.
+                      </p>
+                      <button className={button}>Confirm cancellation</button>
+                    </SponsorForm>
+                  </details>
+                )}
             </article>
           ))}
           {page > 1 && (
