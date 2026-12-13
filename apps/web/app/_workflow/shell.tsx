@@ -23,6 +23,9 @@ export function Shell({
         <Link prefetch={false} href="/apps">
           Catalog
         </Link>
+        <Link prefetch={false} href="/dashboard/sponsorships">
+          Sponsorships
+        </Link>
       </nav>
       <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
       {children}
