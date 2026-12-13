@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Sponsorship pricing and campaign review](12-change-records/2026-12-13_1336_campaigns.md)
+
 [Phase 3A design](3-architecture/TDD_PHASE_3A_2026-12-13.md) · [Sponsorship QA](08-testing/PHASE_3A_QA_2026-12-13.md)
 
 [Ownership and claim verification](12-change-records/2026-12-13_1329_app-ownership.md)

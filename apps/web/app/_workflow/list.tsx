@@ -40,6 +40,11 @@ export async function Submissions({
             <OwnedApps page={page} />
           )}
           {review && (
+            <Link href="/admin/sponsorships" className="underline">
+              Review sponsored cards
+            </Link>
+          )}
+          {review && (
             <Link href="/admin/publication" className="underline">
               Publish apps, review images and manage taxonomy
             </Link>

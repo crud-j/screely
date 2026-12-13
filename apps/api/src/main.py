@@ -12,6 +12,7 @@ from modules.developers.routes import router as developers_router
 from modules.discovery.routes import router as discovery_router
 from modules.media.routes import router as media_router
 from modules.ownership.routes import router as ownership_router
+from modules.sponsorships.routes import router as sponsorships_router
 from modules.submissions.routes import router as submissions_router
 from modules.users.routes import router as users_router
 
@@ -24,6 +25,7 @@ app.include_router(catalog_router)
 app.include_router(developers_router)
 app.include_router(submissions_router)
 app.include_router(ownership_router)
+app.include_router(sponsorships_router)
 
 
 class Health(BaseModel):
