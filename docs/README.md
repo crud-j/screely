@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Catalog sponsorship rotation](12-change-records/2026-12-13_1355_rotation.md)
+
 [Isolated sponsorship checkout](12-change-records/2026-12-13_1350_simulation.md)
 
 [Sponsorship dates and allocation](12-change-records/2026-12-13_1343_reservations.md)

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getCatalogPage, getTerms, type Term } from "./catalog";
 import { seo } from "../_server/seo";
+import { Sponsored } from "./sponsored";
 
 export const dynamic = "force-dynamic";
 export type Search = {
@@ -134,8 +135,14 @@ export async function Browse({
         </p>
       ) : (
         <>
+          {!kind &&
+            page === 1 &&
+            Object.keys(params).every((k) => k === "page") && <Sponsored />}
           {result.data.items.length ? (
-            <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul
+              aria-label="Catalog results"
+              className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {result.data.items.map((app) => (
                 <li key={app.slug}>
                   <Link
