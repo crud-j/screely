@@ -23,6 +23,16 @@ name = "screely-api-local-db"
 [env.local-db.vars]
 SCREELY_ENV = "local-db"
 
+[[env.local-db.ratelimits]]
+name = "SENSITIVE_WRITES"
+namespace_id = "324810"
+simple = { limit = 30, period = 60 }
+
+[[env.local-db.ratelimits]]
+name = "SPONSORED_TRAFFIC"
+namespace_id = "324811"
+simple = { limit = 120, period = 60 }
+
 [env.local-db.triggers]
 crons = ["*/5 * * * *"]
 
@@ -46,6 +56,16 @@ bucket_name = "screely-screenshots-local"
 [env.staging]
 name = "screely-api-staging"
 workers_dev = true
+
+[[env.staging.ratelimits]]
+name = "SENSITIVE_WRITES"
+namespace_id = "324820"
+simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "SPONSORED_TRAFFIC"
+namespace_id = "324821"
+simple = { limit = 120, period = 60 }
 
 [env.staging.triggers]
 crons = ["*/5 * * * *"]

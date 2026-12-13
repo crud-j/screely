@@ -5,14 +5,19 @@ from time import time
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 
+from dependencies.limits import limit_catalog
 from modules.discovery.routes import Catalog, Row, rows
-from modules.sponsorships.simulation import Sandbox
+from modules.sponsorships.simulation import Sandbox, sandbox
 
-router = APIRouter(prefix="/api/v1/sponsored-apps", tags=["catalog"])
+router = APIRouter(
+    prefix="/api/v1/sponsored-apps",
+    tags=["catalog"],
+    dependencies=[Depends(sandbox), Depends(limit_catalog)],
+)
 
 
 def draw(cards: list[Row], ticket: Callable[[int], int] = randbelow) -> list[Row]:

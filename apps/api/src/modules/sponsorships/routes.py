@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import Field
 from sqlalchemy import text
 
+from dependencies.limits import write_limit
 from modules.developers.access import Database, SlugInput, require_role
 from modules.discovery.routes import Catalog, Row, rows
 from modules.submissions.routes import Decision
@@ -79,17 +80,17 @@ def submit(db: Database, card: Card, cid: UUID | None) -> Row:
     return {"id": result}
 
 
-@router.post("/sponsorships", status_code=201)
+@router.post("/sponsorships", status_code=201, dependencies=[write_limit])
 async def create(db: Database, card: Card) -> Row:
     return submit(db, card, None)
 
 
-@router.post("/sponsorships/{cid}/versions", status_code=201)
+@router.post("/sponsorships/{cid}/versions", status_code=201, dependencies=[write_limit])
 async def edit(db: Database, card: Card, cid: UUID) -> Row:
     return submit(db, card, cid)
 
 
-@router.post("/sponsorships/{cid}/versions/{vid}/review")
+@router.post("/sponsorships/{cid}/versions/{vid}/review", dependencies=[write_limit])
 async def review(db: Database, cid: UUID, vid: UUID, decision: Decision) -> Row:
     require_role(db, "moderator")
     if not db.scalar(

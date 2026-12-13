@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from dependencies.limits import write_limit
 from modules.developers.access import Database, as_actor, require_role
 from modules.discovery.routes import Row, changed, rows
 from modules.sponsorships.routes import Page
@@ -93,7 +94,7 @@ async def webhook(request: Request, env: Sandbox) -> Row:
         return settle(db, event)
 
 
-@router.post("/placements/{pid}/checkout")
+@router.post("/placements/{pid}/checkout", dependencies=[write_limit])
 async def checkout(db: Database, pid: UUID, cmd: Command, env: Sandbox) -> Row:
     require_role(db, "developer")
     attempt = db.scalar(
@@ -129,7 +130,7 @@ async def subscriptions(db: Database, env: Sandbox, page: Page = 1) -> list[Row]
     )
 
 
-@router.post("/subscriptions/{cid}/change-plan")
+@router.post("/subscriptions/{cid}/change-plan", dependencies=[write_limit])
 async def change(db: Database, cid: UUID, choice: Plan) -> Row:
     return changed(
         db.scalar(
@@ -139,12 +140,12 @@ async def change(db: Database, cid: UUID, choice: Plan) -> Row:
     )
 
 
-@router.post("/subscriptions/{cid}/cancel-renewal")
+@router.post("/subscriptions/{cid}/cancel-renewal", dependencies=[write_limit])
 async def stop(db: Database, cid: UUID) -> Row:
     return changed(db.scalar(text("SELECT sponsorship.subscription_change(:id,null)"), {"id": cid}))
 
 
-@router.post("/placements/{pid}/cancel")
+@router.post("/placements/{pid}/cancel", dependencies=[write_limit])
 async def cancel(db: Database, pid: UUID) -> Row:
     status = db.scalar(text("SELECT sponsorship.cancel_term(:id,null,null)"), {"id": pid})
     if not status:
@@ -164,7 +165,7 @@ async def payments(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
     )
 
 
-@router.post("/test/payments/{attempt}/outcome")
+@router.post("/test/payments/{attempt}/outcome", dependencies=[write_limit])
 async def simulate(
     db: Database, attempt: UUID, cmd: Outcome, env: Sandbox, request: Request
 ) -> Row:
@@ -197,7 +198,7 @@ async def simulate(
     return settle(db, verify(secret, env, raw, signature(secret, raw)))
 
 
-@router.post("/admin/payments/{attempt}/refund")
+@router.post("/admin/payments/{attempt}/refund", dependencies=[write_limit])
 async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row:
     require_role(db, "administrator")
     return changed(
@@ -209,7 +210,7 @@ async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row
     )
 
 
-@router.post("/admin/payments/reconcile")
+@router.post("/admin/payments/reconcile", dependencies=[write_limit])
 async def reconcile(db: Database, env: Sandbox) -> Row:
     require_role(db, "administrator")
     return {"repaired": db.scalar(text("SELECT sponsorship.admin_reconcile(:env)"), {"env": env})}
