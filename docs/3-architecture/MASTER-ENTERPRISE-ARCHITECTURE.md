@@ -11,9 +11,9 @@
 
 ---
 
-# 1. Executive Summary
+## 1. Executive Summary
 
-## 1.1 System Overview
+### 1.1 System Overview
 
 Screely is a global application discovery and visual inspiration platform designed to help users discover applications, explore digital products, collect design references, and find inspiration from application interfaces.
 
@@ -25,11 +25,11 @@ The system will provide a public API and Model Context Protocol (MCP) integratio
 
 The architecture prioritizes maintainability, security, scalability, performance, and future extensibility.
 
-## 1.2 Vision
+### 1.2 Vision
 
 To become a global platform for discovering applications and exploring digital product design inspiration.
 
-## 1.3 Primary Objectives
+### 1.3 Primary Objectives
 
 1. Provide a searchable global application catalog.
 2. Allow developers to submit and manage application listings.
@@ -43,7 +43,7 @@ To become a global platform for discovering applications and exploring digital p
 10. Provide administrators with tools for managing the platform.
 11. Maintain a scalable architecture that can support future growth.
 
-## 1.4 Architectural Principles
+### 1.4 Architectural Principles
 
 | Principle | Description |
 |---|---|
@@ -60,9 +60,9 @@ To become a global platform for discovering applications and exploring digital p
 
 ---
 
-# 2. Business Architecture
+## 2. Business Architecture
 
-## 2.1 Stakeholders
+### 2.1 Stakeholders
 
 | Stakeholder | Description |
 |---|---|
@@ -75,7 +75,7 @@ To become a global platform for discovering applications and exploring digital p
 | Super Administrators | Users with elevated system-wide configuration and access privileges. |
 | External Developers | Third-party developers integrating with Screely APIs or MCP. |
 
-## 2.2 User Types and Access Model
+### 2.2 User Types and Access Model
 
 Screely must support multiple capabilities without assuming that every account belongs to only one role.
 
@@ -93,7 +93,7 @@ A developer may also become a sponsor. A user may have additional administrative
 
 **Architecture requirement:** Implement role-based access control (RBAC) and permission checks. Do not treat the user roles as mutually exclusive account types.
 
-## 2.3 Core Business Domains
+### 2.3 Core Business Domains
 
 1. Identity and Access Management
 2. Developer Management
@@ -114,9 +114,9 @@ A developer may also become a sponsor. A user may have additional administrative
 
 ---
 
-# 3. Application Architecture
+## 3. Application Architecture
 
-## 3.1 High-Level Architecture
+### 3.1 High-Level Architecture
 
 ```mermaid
 flowchart TB
@@ -185,7 +185,7 @@ flowchart TB
     FASTAPI --> KV
 ```
 
-## 3.2 Architectural Style
+### 3.2 Architectural Style
 
 Screely will initially use a **modular monolithic architecture**.
 
@@ -195,7 +195,7 @@ This approach reduces deployment complexity while preserving clear boundaries be
 
 Separate workers or services may be introduced later when there is a demonstrated need for independent scaling, execution, or deployment.
 
-## 3.3 Application Layers
+### 3.3 Application Layers
 
 | Layer | Responsibility |
 |---|---|
@@ -208,9 +208,9 @@ Separate workers or services may be introduced later when there is a demonstrate
 
 ---
 
-# 4. Technology Architecture
+## 4. Technology Architecture
 
-## 4.1 Approved Technology Baseline
+### 4.1 Approved Technology Baseline
 
 | Component | Technology | Responsibility |
 |---|---|---|
@@ -250,7 +250,7 @@ Use a supported PostgreSQL driver through Hyperdrive. Start with synchronous SQL
 
 Use the supported OpenNext deployment approach for Next.js on Cloudflare Workers. Verify framework and adapter compatibility during implementation.
 
-## 4.2 Storage Architecture Decision
+### 4.2 Storage Architecture Decision
 
 <mark>Decision Pending</mark>
 
@@ -264,7 +264,7 @@ Candidates:
 | Cloudflare R2 | Object storage with Cloudflare ecosystem integration. |
 | Cloudflare Images | Image processing, transformation, and delivery where appropriate. |
 
-### Required Storage Abstraction
+#### Required Storage Abstraction
 
 Create a provider-neutral storage interface.
 
@@ -281,7 +281,7 @@ Store storage keys and metadata in PostgreSQL instead of relying on permanent pu
 
 The final provider must be selected after evaluating cost, image delivery, access control, transformations, and operational requirements.
 
-## 4.3 Background Processing
+### 4.3 Background Processing
 
 Use Cloudflare Queues for asynchronous jobs and Cloudflare Workflows for durable multi-step operations where appropriate.
 
@@ -300,9 +300,9 @@ Do not assume that a conventional persistent Celery worker can run in the Cloudf
 
 ---
 
-# 5. Functional Architecture and System Modules
+## 5. Functional Architecture and System Modules
 
-## 5.1 Module Catalog
+### 5.1 Module Catalog
 
 | Module ID | Module Name | Primary Responsibility |
 |---|---|---|
@@ -332,7 +332,7 @@ Do not assume that a conventional persistent Celery worker can run in the Cloudf
 | MOD-24 | SEO Management | Search engine metadata and discoverability. |
 | MOD-25 | System Monitoring | Application health and operational monitoring. |
 
-## 5.2 Identity Management — MOD-01
+### 5.2 Identity Management — MOD-01
 
 Responsibilities:
 
@@ -347,7 +347,7 @@ Supabase Auth is the identity provider.
 
 Do not duplicate password storage or authentication credentials in application tables.
 
-## 5.3 Access Management — MOD-02
+### 5.3 Access Management — MOD-02
 
 Responsibilities:
 
@@ -360,7 +360,7 @@ Responsibilities:
 
 Authorization must be enforced on the backend. Frontend visibility controls are not security boundaries.
 
-## 5.4 Developer Management — MOD-03
+### 5.4 Developer Management — MOD-03
 
 Responsibilities:
 
@@ -371,7 +371,7 @@ Responsibilities:
 - Developer verification status.
 - Developer activity history.
 
-## 5.5 Application Catalog — MOD-04
+### 5.5 Application Catalog — MOD-04
 
 Responsibilities:
 
@@ -388,7 +388,7 @@ Suggested application statuses:
 
 `DRAFT`, `PENDING_REVIEW`, `APPROVED`, `PUBLISHED`, `REJECTED`, `SUSPENDED`, `ARCHIVED`.
 
-## 5.6 Application Submission — MOD-05
+### 5.6 Application Submission — MOD-05
 
 Responsibilities:
 
@@ -402,7 +402,7 @@ Responsibilities:
 
 Only authorized users should be able to modify an application listing.
 
-## 5.7 Screenshot Management — MOD-06
+### 5.7 Screenshot Management — MOD-06
 
 Responsibilities:
 
@@ -414,7 +414,7 @@ Responsibilities:
 - Screenshot visibility.
 - Screenshot ownership and source information.
 
-## 5.8 Media Processing — MOD-07
+### 5.8 Media Processing — MOD-07
 
 Responsibilities:
 
@@ -429,7 +429,7 @@ Responsibilities:
 
 Uploaded files must be validated before becoming publicly accessible.
 
-## 5.9 Category and Tag Management — MOD-08
+### 5.9 Category and Tag Management — MOD-08
 
 Responsibilities:
 
@@ -439,7 +439,7 @@ Responsibilities:
 - Tag creation and assignment.
 - Category and tag search.
 
-## 5.10 Collections — MOD-09
+### 5.10 Collections — MOD-09
 
 Responsibilities:
 
@@ -450,7 +450,7 @@ Responsibilities:
 - Collection visibility.
 - Collection ordering.
 
-## 5.11 Favorites — MOD-10
+### 5.11 Favorites — MOD-10
 
 Responsibilities:
 
@@ -460,7 +460,7 @@ Responsibilities:
 - Prevent duplicate favorites.
 - Track favorite activity where permitted.
 
-## 5.12 Search and Discovery — MOD-11
+### 5.12 Search and Discovery — MOD-11
 
 Responsibilities:
 
@@ -475,13 +475,13 @@ Responsibilities:
 - Related applications.
 - Collection discovery.
 
-### Initial Search Strategy
+#### Initial Search Strategy
 
 Use PostgreSQL search capabilities initially.
 
 Meilisearch remains a future option if search requirements, ranking complexity, or query performance justify introducing a separate search service.
 
-## 5.13 Sponsorship Management — MOD-12
+### 5.13 Sponsorship Management — MOD-12
 
 Responsibilities:
 
@@ -497,7 +497,7 @@ Separate sponsorship campaign status from payment status.
 
 A successful payment does not automatically mean that a campaign is eligible to be published. Placement approval, scheduling, and moderation rules must also be satisfied.
 
-## 5.14 Subscription Management — MOD-13
+### 5.14 Subscription Management — MOD-13
 
 Responsibilities:
 
@@ -510,7 +510,7 @@ Responsibilities:
 - Plan changes.
 - Subscription history.
 
-### Initial Pricing Baseline
+#### Initial Pricing Baseline
 
 | Plan | Monthly Price |
 |---|---:|
@@ -520,11 +520,11 @@ Responsibilities:
 
 These are the previously selected introductory plan prices. The final entitlements, product configuration, and promotional placement limits must be maintained as explicit business configuration.
 
-## 5.15 Payment Integration — MOD-14
+### 5.15 Payment Integration — MOD-14
 
 Polar.sh is responsible for hosted checkout and payment processing.
 
-### Payment Workflow
+#### Payment Workflow
 
 ```mermaid
 sequenceDiagram
@@ -549,7 +549,7 @@ sequenceDiagram
     API-->>Polar: Acknowledge webhook
 ```
 
-### Required Payment Controls
+#### Required Payment Controls
 
 - Verify webhook signatures.
 - Process webhook events idempotently.
@@ -578,9 +578,9 @@ A subscription creation event must not automatically be interpreted as an active
 
 ---
 
-# 6. MCP and Public API Architecture
+## 6. MCP and Public API Architecture
 
-## 6.1 MCP Integration — MOD-15
+### 6.1 MCP Integration — MOD-15
 
 Screely will expose selected public application information through the Model Context Protocol.
 
@@ -590,7 +590,7 @@ Proposed endpoint:
 
 The endpoint and transport configuration must be finalized during implementation.
 
-### Initial MCP Tools
+#### Initial MCP Tools
 
 | Tool | Description |
 |---|---|
@@ -605,7 +605,7 @@ The endpoint and transport configuration must be finalized during implementation
 | `find_design_references` | Find applications for a design reference query. |
 | `get_design_patterns` | Retrieve relevant public design references and patterns. |
 
-### MCP Security Requirements
+#### MCP Security Requirements
 
 - Initially expose read-only tools.
 - Return public and approved content only.
@@ -617,7 +617,7 @@ The endpoint and transport configuration must be finalized during implementation
 - Avoid exposing internal database records.
 - Include source application URLs where appropriate.
 
-## 6.2 Public API — MOD-16
+### 6.2 Public API — MOD-16
 
 The public API will provide structured access to approved Screely content.
 
@@ -649,9 +649,9 @@ API keys, if introduced, must be stored as secure hashes rather than plaintext.
 
 ---
 
-# 7. Trust, Safety, and Content Governance
+## 7. Trust, Safety, and Content Governance
 
-## 7.1 Content Removal — MOD-17
+### 7.1 Content Removal — MOD-17
 
 Screely must provide a process for receiving and managing content removal requests.
 
@@ -669,7 +669,7 @@ The process should record:
 - Resolution details.
 - Relevant timestamps.
 
-### Suggested Request Lifecycle
+#### Suggested Request Lifecycle
 
 ```mermaid
 stateDiagram-v2
@@ -692,7 +692,7 @@ A removal request must not automatically be treated as proof of infringement.
 
 Formal copyright, trademark, and other intellectual property complaints should have appropriate evidence and review requirements.
 
-## 7.2 IP Management — MOD-18
+### 7.2 IP Management — MOD-18
 
 Responsibilities:
 
@@ -704,7 +704,7 @@ Responsibilities:
 - Resolution tracking.
 - Appeal handling.
 
-## 7.3 Moderation — MOD-19
+### 7.3 Moderation — MOD-19
 
 Responsibilities:
 
@@ -719,9 +719,9 @@ Responsibilities:
 
 ---
 
-# 8. Notification Architecture
+## 8. Notification Architecture
 
-## 8.1 Notification Management — MOD-20
+### 8.1 Notification Management — MOD-20
 
 Notification channels may include:
 
@@ -750,9 +750,9 @@ Notifications should be processed asynchronously when appropriate.
 
 ---
 
-# 9. Analytics and Administration
+## 9. Analytics and Administration
 
-## 9.1 Analytics — MOD-21
+### 9.1 Analytics — MOD-21
 
 Potential analytics events:
 
@@ -771,7 +771,7 @@ Analytics collection must respect applicable privacy requirements.
 
 Avoid storing unnecessary personal information in analytics events.
 
-## 9.2 Administration — MOD-22
+### 9.2 Administration — MOD-22
 
 The administrative interface should support:
 
@@ -794,7 +794,7 @@ The administrative interface should support:
 
 Privileged operations must require backend authorization and audit logging.
 
-## 9.3 Audit Logging — MOD-23
+### 9.3 Audit Logging — MOD-23
 
 Audit events should include:
 
@@ -810,9 +810,9 @@ Audit records should be protected from unauthorized modification and deletion.
 
 ---
 
-# 10. SEO and Discoverability Architecture
+## 10. SEO and Discoverability Architecture
 
-## 10.1 SEO Management — MOD-24
+### 10.1 SEO Management — MOD-24
 
 Responsibilities:
 
@@ -829,7 +829,7 @@ Responsibilities:
 
 Only approved, publicly visible applications should be eligible for public indexing.
 
-## 10.2 Suggested Public Routes
+### 10.2 Suggested Public Routes
 
 ```text
 /
@@ -884,9 +884,9 @@ Route authorization must be enforced on the server.
 
 ---
 
-# 11. Database Architecture
+## 11. Database Architecture
 
-## 11.1 Database Strategy
+### 11.1 Database Strategy
 
 Supabase PostgreSQL will be the primary database and source of truth.
 
@@ -899,9 +899,9 @@ The application will use:
 - PostgreSQL constraints and indexes.
 - Supabase Row Level Security where applicable.
 
-## 11.2 Proposed Database Domains
+### 11.2 Proposed Database Domains
 
-### Identity and Access
+#### Identity and Access
 
 | Table | Purpose |
 |---|---|
@@ -915,7 +915,7 @@ The application will use:
 
 Supabase Auth's identity records remain the authentication source of truth.
 
-### Application Catalog
+#### Application Catalog
 
 | Table | Purpose |
 |---|---|
@@ -930,7 +930,7 @@ Supabase Auth's identity records remain the authentication source of truth.
 | `app_submissions` | Submission records. |
 | `app_status_history` | Application status changes. |
 
-### Discovery and Collections
+#### Discovery and Collections
 
 | Table | Purpose |
 |---|---|
@@ -942,7 +942,7 @@ Supabase Auth's identity records remain the authentication source of truth.
 | `app_view_events` | Application views. |
 | `app_click_events` | Application click events. |
 
-### Monetization
+#### Monetization
 
 | Table | Purpose |
 |---|---|
@@ -961,7 +961,7 @@ Supabase Auth's identity records remain the authentication source of truth.
 
 Polar product and price identifiers should be stored where needed to map local plans to provider records.
 
-### API and MCP
+#### API and MCP
 
 | Table | Purpose |
 |---|---|
@@ -971,7 +971,7 @@ Polar product and price identifiers should be stored where needed to map local p
 | `mcp_usage_logs` | MCP tool usage records. |
 | `rate_limit_events` | Rate-limit activity. |
 
-### Moderation and Takedown
+#### Moderation and Takedown
 
 | Table | Purpose |
 |---|---|
@@ -984,7 +984,7 @@ Polar product and price identifiers should be stored where needed to map local p
 | `content_status_history` | Content status history. |
 | `appeals` | Appeals and review records. |
 
-### Notifications and Administration
+#### Notifications and Administration
 
 | Table | Purpose |
 |---|---|
@@ -994,7 +994,7 @@ Polar product and price identifiers should be stored where needed to map local p
 | `audit_logs` | Security and administrative audit records. |
 | `system_events` | Important system events. |
 
-## 11.3 Database Standards
+### 11.3 Database Standards
 
 1. Use UUID primary keys for application entities.
 2. Store timestamps in UTC.
@@ -1009,7 +1009,7 @@ Polar product and price identifiers should be stored where needed to map local p
 11. Keep payment state and sponsorship state separate.
 12. Use transaction boundaries for multi-record business operations.
 
-## 11.4 Entity Relationship Overview
+### 11.4 Entity Relationship Overview
 
 ```mermaid
 erDiagram
@@ -1047,9 +1047,9 @@ This is a conceptual relationship overview. Final cardinalities, constraints, an
 
 ---
 
-# 12. Security Architecture
+## 12. Security Architecture
 
-## 12.1 Authentication
+### 12.1 Authentication
 
 Supabase Auth will provide identity and authentication services.
 
@@ -1061,7 +1061,7 @@ Supported authentication methods may include:
 - OAuth providers, if enabled.
 - Session management.
 
-## 12.2 Authorization
+### 12.2 Authorization
 
 Use a combination of:
 
@@ -1071,7 +1071,7 @@ Use a combination of:
 - PostgreSQL Row Level Security.
 - Server-side access enforcement.
 
-## 12.3 Application Security Requirements
+### 12.3 Application Security Requirements
 
 - Validate all incoming requests.
 - Enforce authentication on protected endpoints.
@@ -1089,7 +1089,7 @@ Use a combination of:
 - Record privileged actions.
 - Keep dependencies updated.
 
-## 12.4 Secrets Management
+### 12.4 Secrets Management
 
 Secrets must never be committed to Git.
 
@@ -1128,9 +1128,9 @@ These are placeholders only. Actual names and bindings must match the selected d
 
 ---
 
-# 13. Deployment and Infrastructure Architecture
+## 13. Deployment and Infrastructure Architecture
 
-## 13.1 Deployment Strategy
+### 13.1 Deployment Strategy
 
 | Component | Deployment Target |
 |---|---|
@@ -1145,7 +1145,7 @@ These are placeholders only. Actual names and bindings must match the selected d
 | Source Control | GitHub. |
 | CI/CD | GitHub Actions. |
 
-## 13.2 Environments
+### 13.2 Environments
 
 Maintain separate environments:
 
@@ -1158,7 +1158,7 @@ Maintain separate environments:
 
 Production secrets and database credentials must not be reused in local development.
 
-## 13.3 Deployment Workflow
+### 13.3 Deployment Workflow
 
 ```mermaid
 flowchart TD
@@ -1184,7 +1184,7 @@ flowchart TD
     PROD --> MONITOR
 ```
 
-## 13.4 CI/CD Requirements
+### 13.4 CI/CD Requirements
 
 Automated pipelines should verify:
 
@@ -1204,9 +1204,9 @@ Deployment must not proceed when mandatory checks fail.
 
 ---
 
-# 14. Repository and Project Structure
+## 14. Repository and Project Structure
 
-## 14.1 Proposed Monorepo
+### 14.1 Proposed Monorepo
 
 ```text
 screely/
@@ -1328,7 +1328,7 @@ The actual Agent Docs & Quality Kit output must be inspected before creating com
 
 ---
 
-# 15. Non-Functional Requirements
+## 15. Non-Functional Requirements
 
 The following are proposed initial engineering targets. They are not claims about current system performance.
 
@@ -1353,9 +1353,9 @@ Performance and availability targets must be validated through monitoring and lo
 
 ---
 
-# 16. Monitoring and Operations Architecture
+## 16. Monitoring and Operations Architecture
 
-## 16.1 System Monitoring — MOD-25
+### 16.1 System Monitoring — MOD-25
 
 Monitor:
 
@@ -1372,7 +1372,7 @@ Monitor:
 - Authentication errors.
 - Application exceptions.
 
-## 16.2 Health Endpoints
+### 16.2 Health Endpoints
 
 Suggested endpoints:
 
@@ -1384,7 +1384,7 @@ GET /health/ready
 
 The endpoints must expose only appropriate operational information and must not leak secrets or sensitive infrastructure details.
 
-## 16.3 Logging
+### 16.3 Logging
 
 Use structured logs with:
 
@@ -1399,7 +1399,7 @@ Use structured logs with:
 
 Do not log passwords, authentication tokens, full payment credentials, or other sensitive information.
 
-## 16.4 Recovery Planning
+### 16.4 Recovery Planning
 
 Establish:
 
@@ -1415,7 +1415,7 @@ Recovery objectives must be defined before production launch.
 
 ---
 
-# 17. External Integrations
+## 17. External Integrations
 
 | Integration | Purpose | Status |
 |---|---|---|
@@ -1431,7 +1431,7 @@ Recovery objectives must be defined before production launch.
 | Error Monitoring | Error tracking | Pending decision |
 | Meilisearch | Optional advanced search | Future evaluation |
 
-## 17.1 Integration Standards
+### 17.1 Integration Standards
 
 Every external integration should:
 
@@ -1446,7 +1446,7 @@ Every external integration should:
 
 ---
 
-# 18. Architecture Decision Records
+## 18. Architecture Decision Records
 
 Maintain Architecture Decision Records (ADRs) for important technical choices.
 
@@ -1479,9 +1479,9 @@ Each ADR should include:
 
 ---
 
-# 19. Implementation Roadmap
+## 19. Implementation Roadmap
 
-## Phase 0 — Repository and Architecture Foundation
+### Phase 0 — Repository and Architecture Foundation
 
 **Objective:** Prepare the repository and development environment.
 
@@ -1507,7 +1507,7 @@ Acceptance criteria:
 - Development instructions are documented.
 - No business functionality is falsely marked as complete.
 
-## Phase 1 — Identity and Platform Foundation
+### Phase 1 — Identity and Platform Foundation
 
 **Objective:** Establish the application's core infrastructure.
 
@@ -1522,7 +1522,7 @@ Deliverables:
 - Health endpoints.
 - Initial test infrastructure.
 
-## Phase 2 — Core Application Discovery
+### Phase 2 — Core Application Discovery
 
 **Objective:** Build the main discovery experience.
 
@@ -1540,7 +1540,7 @@ Deliverables:
 - Public application pages.
 - SEO metadata.
 
-## Phase 3 — Sponsorship and Monetization
+### Phase 3 — Sponsorship and Monetization
 
 **Objective:** Introduce the platform's paid promotional ecosystem.
 
@@ -1557,7 +1557,7 @@ Deliverables:
 - Sponsor dashboard.
 - Payment reconciliation.
 
-## Phase 4 — Developer Ecosystem and MCP
+### Phase 4 — Developer Ecosystem and MCP
 
 **Objective:** Make Screely accessible to external developers and AI tools.
 
@@ -1572,7 +1572,7 @@ Deliverables:
 - Usage tracking.
 - Integration tests.
 
-## Phase 5 — Trust and Safety
+### Phase 5 — Trust and Safety
 
 **Objective:** Establish content governance and platform integrity.
 
@@ -1587,7 +1587,7 @@ Deliverables:
 - Audit logs.
 - Administrative review tools.
 
-## Phase 6 — Analytics and Optimization
+### Phase 6 — Analytics and Optimization
 
 **Objective:** Improve platform insights and operational efficiency.
 
@@ -1601,7 +1601,7 @@ Deliverables:
 - Media optimization.
 - Notification automation.
 
-## Phase 7 — Production Readiness
+### Phase 7 — Production Readiness
 
 **Objective:** Prepare Screely for public launch and continued growth.
 
@@ -1619,9 +1619,9 @@ Deliverables:
 
 ---
 
-# 20. Development Governance
+## 20. Development Governance
 
-## 20.1 Development Standards
+### 20.1 Development Standards
 
 All implementation work must follow:
 
@@ -1636,7 +1636,7 @@ All implementation work must follow:
 - Database migration discipline.
 - Clear error handling.
 
-## 20.2 Change Management
+### 20.2 Change Management
 
 Significant changes to the architecture must be documented.
 
@@ -1651,7 +1651,7 @@ Examples include:
 - Changing deployment platforms.
 - Introducing new data domains.
 
-## 20.3 AI-Assisted Development Governance
+### 20.3 AI-Assisted Development Governance
 
 AI coding agents working on Screely must:
 
@@ -1670,7 +1670,7 @@ Agent Docs & Quality Kit should be used as the project's documentation and quali
 
 ---
 
-# 21. Outstanding Architecture Decisions
+## 21. Outstanding Architecture Decisions
 
 The following decisions remain open and must not be silently assumed during implementation.
 
@@ -1688,7 +1688,7 @@ The following decisions remain open and must not be silently assumed during impl
 
 ---
 
-# 22. Architecture Acceptance Criteria
+## 22. Architecture Acceptance Criteria
 
 The Master Enterprise Architecture is considered ready to guide implementation when:
 
@@ -1708,7 +1708,7 @@ The architecture is a living document. It must evolve as Screely's requirements,
 
 ---
 
-# 23. Conclusion
+## 23. Conclusion
 
 Screely will be developed as a modular, API-first, cloud-native application discovery platform.
 

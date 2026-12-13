@@ -1,18 +1,25 @@
 import hmac
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from secrets import randbelow
 from time import time
 from typing import Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 
-from modules.discovery.routes import Catalog, Row, rows
-from modules.sponsorships.simulation import Sandbox
+from dependencies.limits import limit_catalog
+from modules.catalog.routes import open_catalog, public_read
+from modules.discovery.routes import Row
+from modules.sponsorships.simulation import Sandbox, sandbox
 
-router = APIRouter(prefix="/api/v1/sponsored-apps", tags=["catalog"])
+router = APIRouter(
+    prefix="/api/v1/sponsored-apps",
+    tags=["catalog"],
+    dependencies=[Depends(sandbox), Depends(limit_catalog)],
+)
 
 
 def draw(cards: list[Row], ticket: Callable[[int], int] = randbelow) -> list[Row]:
@@ -65,11 +72,15 @@ def decode(token: str, key: str, env: str) -> Display:
 
 
 @router.get("")
-async def sponsored(request: Request, response: Response, env: Sandbox, db: Catalog) -> list[Row]:
+async def sponsored(request: Request, response: Response, env: Sandbox) -> list[Row]:
     response.headers["Cache-Control"] = "private, no-store"
-    pool = rows(
-        db, "SELECT * FROM sponsorship.active_cards WHERE environment=:env LIMIT 9", env=env
-    )
+    # Select only a constant query, never interpolate a request parameter.
+    statements = {
+        "local-db": "SELECT * FROM sponsorship.active_cards WHERE environment='local-db' LIMIT 9",
+        "staging": "SELECT * FROM sponsorship.active_cards WHERE environment='staging' LIMIT 9",
+        "ci": "SELECT * FROM sponsorship.active_cards WHERE environment='ci' LIMIT 9",
+    }
+    pool = await public_read(request, statements[env])
     result = []
     for i, card in enumerate(draw(pool), 1):
         ref = Display(
@@ -90,9 +101,10 @@ async def sponsored(request: Request, response: Response, env: Sandbox, db: Cata
 
 
 @router.post("/events", status_code=204)
-async def measure(request: Request, data: Event, env: Sandbox, db: Catalog) -> None:
+async def measure(request: Request, data: Event, env: Sandbox) -> None:
     ref = decode(data.reference, request.scope["env"].SIMULATOR_KEY, env)
-    db.scalar(
-        text("SELECT sponsorship.record_event(:did,:kind,:pid,:vid,:pos,:env)"),
-        {**ref.model_dump(), "kind": data.kind},
-    )
+    async with asynccontextmanager(open_catalog)(request) as db:
+        db.scalar(
+            text("SELECT sponsorship.record_event(:did,:kind,:pid,:vid,:pos,:env)"),
+            {**ref.model_dump(), "kind": data.kind},
+        )

@@ -1,0 +1,228 @@
+.page {
+  --ink: #15130f;
+  --muted: #615b54;
+  --paper: #faf5ec;
+  --card: #fffdfa;
+  --line: #33250e29;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100svh;
+  padding: 0 5vw 5rem;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.page[data-theme="dark"] {
+  --ink: #fafafa;
+  --muted: #b2b2bc;
+  --paper: #000;
+  --card: #121214;
+  --line: #ffffff29;
+}
+.page header,
+.brand,
+.action a {
+  display: flex;
+  align-items: center;
+}
+.page header {
+  max-width: 1440px;
+  margin: auto;
+  justify-content: space-between;
+  height: clamp(72px, 9vh, 106px);
+  font-weight: 600;
+}
+.brand {
+  gap: 0.36em;
+  font-weight: 750;
+  font-size: clamp(21px, 1.8vw, 32px);
+  letter-spacing: -0.045em;
+}
+.brand img {
+  width: 1.55em;
+}
+.page main {
+  max-width: 1120px;
+  margin: clamp(32px, 5vh, 80px) auto 0;
+  text-align: center;
+}
+.page h1 {
+  font-size: clamp(36px, 6vw, 84px);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+.page p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.lede {
+  margin: 1.2rem auto 0;
+  font-size: clamp(16px, 1.4vw, 20px);
+  max-width: 55ch;
+  text-wrap: balance;
+}
+.lede a,
+.page [role="alert"] a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--muted);
+}
+.page [role="alert"] {
+  margin-block: 4em;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+  margin: clamp(32px, 5vh, 60px) auto 0;
+  text-align: left;
+}
+.tiers article {
+  --metal: #8993a4;
+  --shine: #f6faff;
+  --edge: #555f71;
+  background:
+    radial-gradient(
+      ellipse at 18% -12%,
+      color-mix(in srgb, var(--metal) 16%, transparent),
+      transparent 60%
+    ),
+    var(--card);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  padding: clamp(20px, 2.5vw, 36px);
+}
+.tiers [data-plan="Gold"] {
+  --metal: #eda538;
+  --shine: #fff4bc;
+  --edge: #9c601c;
+}
+.tiers [data-plan="Diamond"] {
+  --metal: #5284ff;
+  --shine: #d6faff;
+  --edge: #3432c7;
+}
+.screens {
+  height: 58px;
+  margin: 0 0 1.5rem 6px;
+}
+.screens i {
+  display: block;
+  position: absolute;
+  width: 37px;
+  height: 53px;
+  background: linear-gradient(
+    135deg,
+    var(--shine),
+    var(--metal) 44%,
+    var(--edge)
+  );
+  box-shadow:
+    inset 0 0 0 1px #ffffff80,
+    inset 1px 2px 3px #ffffff70,
+    -2px 2px 6px #0002;
+  border-radius: 9px;
+  transform-origin: center;
+}
+.screens i::after {
+  content: "";
+  position: absolute;
+  inset: auto 11px 5px;
+  height: 2px;
+  background: var(--shine);
+  border-radius: 2px;
+}
+.tiers h2 {
+  font-size: clamp(21px, 1.8vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.page .amount {
+  font-size: clamp(13px, 1.05vw, 15px);
+  margin: 0.7em 0 1.6em;
+}
+.amount strong {
+  display: block;
+  color: var(--ink);
+  font-size: clamp(44px, 4.2vw, 64px);
+  letter-spacing: -0.065em;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+.page .weight {
+  padding-top: 1.1em;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+.note,
+.action p {
+  font-size: 14px;
+  margin: 1.2em auto;
+}
+.action {
+  margin: 2rem 0 3rem;
+}
+.action a {
+  gap: 1em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.93em 1.5em;
+  font-weight: 700;
+  border-radius: 2em;
+  width: fit-content;
+  margin: auto;
+}
+.page a:hover {
+  opacity: 0.8;
+}
+.page section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 2em;
+  border-top: 1px solid var(--line);
+  gap: 6vw;
+  text-align: left;
+}
+.page section h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 0.5em;
+}
+@media (max-width: 720px) {
+  .page header {
+    font-size: 14px;
+  }
+  .tiers,
+  .page section {
+    grid-template-columns: 1fr;
+  }
+  .tiers article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-radius: 20px;
+  }
+  .screens {
+    grid-area: 1/2/3/3;
+    width: 84px;
+    transform: scale(0.84);
+    margin: 0;
+  }
+  .page .amount {
+    font-size: 13px;
+    margin: 4px 0 14px;
+  }
+  .amount strong {
+    font-size: 36px;
+  }
+  .page .weight {
+    grid-column: span 2;
+    padding-top: 0.7em;
+    font-size: 14px;
+  }
+  .page section p {
+    font-size: 15px;
+  }
+}

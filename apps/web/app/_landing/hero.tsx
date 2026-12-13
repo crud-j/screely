@@ -86,13 +86,19 @@ export function Header({
           loading="eager"
           unoptimized
         />
-        Screely
+        <span>Screely</span>
       </motion.a>
       <nav aria-label="Main navigation">
         <a href="#discover" onClick={onDiscover}>
           Discover
         </a>
         <Link href="/collections">Collections</Link>
+        <Link
+          prefetch={false}
+          href={library ? "/pricing" : "/pricing?theme=dark"}
+        >
+          Pricing
+        </Link>
       </nav>
       <Link
         prefetch={false}

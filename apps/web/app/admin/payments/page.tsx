@@ -11,6 +11,8 @@ type Payment = {
   status: string;
   refunded_at: string | null;
   simulated: string | null;
+  polar: boolean;
+  refund_pending: boolean;
 };
 export default async function Payments({
   searchParams,
@@ -37,7 +39,9 @@ export default async function Payments({
               </h2>
               <p className="text-sm">Order {t.order_id}</p>
               {t.status === "PROCESSING" &&
-                (t.simulated ? (
+                (t.polar ? (
+                  <p>Awaiting Polar sandbox confirmation.</p>
+                ) : t.simulated ? (
                   <p>Awaiting reconciliation · {t.simulated}</p>
                 ) : (
                   <SponsorForm action="outcome" id={t.id}>
@@ -62,7 +66,10 @@ export default async function Payments({
                     </button>
                   </SponsorForm>
                 ))}
-              {t.status === "PAID" && !t.refunded_at && (
+              {t.refund_pending && !t.refunded_at && (
+                <p>Refund requested from Polar sandbox</p>
+              )}
+              {t.status === "PAID" && !t.refunded_at && !t.refund_pending && (
                 <details>
                   <summary className="cursor-pointer">
                     Issue full refund
@@ -77,7 +84,11 @@ export default async function Payments({
                         className={field}
                       />
                     </label>
-                    <button className={button}>Refund and release now</button>
+                    <button className={button}>
+                      {t.polar
+                        ? "Request full sandbox refund"
+                        : "Refund and release now"}
+                    </button>
                   </SponsorForm>
                 </details>
               )}

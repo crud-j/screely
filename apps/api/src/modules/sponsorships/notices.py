@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from database.hyperdrive import transaction
+from dependencies.limits import write_limit
 from modules.developers.access import Database
 from modules.discovery.routes import Row, changed, rows
 from modules.sponsorships.routes import Page
@@ -32,7 +33,7 @@ async def inbox(db: Database, page: Page = 1) -> list[Row]:
     )
 
 
-@router.post("/notifications/{nid}/read")
+@router.post("/notifications/{nid}/read", dependencies=[write_limit])
 async def mark_read(db: Database, nid: UUID) -> Row:
     return changed(db.scalar(text("SELECT sponsorship.mark_read(:nid)"), {"nid": nid}))
 

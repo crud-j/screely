@@ -23,6 +23,32 @@ SET LOCAL "request.jwt.claim.sub"='00000000-0000-0000-0000-000000000071';
 INSERT INTO public.user_roles VALUES('00000000-0000-0000-0000-000000000072','administrator');
 SELECT gen_random_uuid() AS token, gen_random_uuid() AS event \gset
 SELECT sponsorship.reserve(:'campaign',now()+interval '1 day',null,gen_random_uuid(),false)::uuid AS pid \gset
+SAVEPOINT before_polar;
+SELECT gen_random_uuid() AS product, gen_random_uuid() AS remote, gen_random_uuid() AS session \gset
+SELECT is((SELECT count(*) FROM sponsorship.open_polar(:'pid',:'token','local-db',:'product',1900)),0::bigint,'reject wrong quote');
+SET LOCAL ROLE screely_workflow;
+SELECT tid FROM sponsorship.open_polar(:'pid',:'token','local-db',:'product',4900) \gset
+SET LOCAL ROLE screely_jobs;
+UPDATE sponsorship.polar_sessions SET checkout=:'session' WHERE attempt=:'tid';
+RESET ROLE;
+SELECT is((SELECT session_id FROM sponsorship.open_polar(:'pid',gen_random_uuid(),'local-db',:'product',4900)),:'session'::uuid,'resume same checkout');
+SET LOCAL "request.jwt.claim.sub"='00000000-0000-0000-0000-000000000072';
+SELECT ok(NOT sponsorship.simulate(:'tid',gen_random_uuid(),'PAID','local-db'),'simulator cannot settle Polar');
+SELECT ok(NOT sponsorship.resolve_polar(:'tid','staging',:'session',:'product',:'remote',4900,'wrong','PAID',now()),'environment isolated');
+SELECT ok(NOT sponsorship.resolve_polar(:'tid','local-db',:'session',:'product',:'remote',9900,'wrong','PAID',now()),'mismatched price denied');
+SAVEPOINT before_late;
+SELECT ok(sponsorship.resolve_polar(:'tid','local-db',:'session',:'product',:'remote',4900,'late','PAID',now()+interval '2 days'),'late evidence stored');
+SELECT ok(refund_reason IS NOT NULL,'late refund queued') FROM sponsorship.polar_work WHERE attempt=:'tid';
+ROLLBACK TO before_late;
+SELECT ok(sponsorship.resolve_polar(:'tid','local-db',:'session',:'product',:'remote',4900,'paid','PAID',now()),'paid');
+SELECT ok(sponsorship.resolve_polar(:'tid','local-db',:'session',:'product',:'remote',4900,'paid','PAID',now()),'duplicate safe');
+SELECT is(sponsorship.cancel_term(null,:'tid','test'),null::text,'no simulated refund');
+SET LOCAL "request.jwt.claim.sub"='00000000-0000-0000-0000-000000000071';
+SELECT ok(sponsorship.request_polar_refund(:'pid',null,null,'local-db'),'owner requests future refund');
+SELECT ok(sponsorship.resolve_polar(:'tid','local-db',:'session',:'product',:'remote',4900,'refunded','REFUNDED',now()),'confirmed refund');
+RESET ROLE;
+SELECT is((SELECT count(*) FROM sponsorship.occupied WHERE id=:'pid'),0::bigint,'Polar releases capacity');
+ROLLBACK TO before_polar;
 SELECT sponsorship.checkout(:'pid',:'token','ci') AS attempt \gset
 SELECT order_id AS ref FROM sponsorship.receipts WHERE id=:'pid' \gset
 SELECT is(sponsorship.checkout(:'pid',:'token','ci'),:'attempt'::uuid,'idempotent attempt');

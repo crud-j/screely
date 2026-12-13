@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import text
 
+from dependencies.limits import write_limit
 from modules.developers.access import Database, require_role
 from modules.discovery.routes import Row, rows
 
@@ -39,8 +40,20 @@ def booking(db: Database, pid: UUID) -> Row:
 
 
 @router.get("/placements/{pid}")
-async def placement(db: Database, pid: UUID) -> Row:
-    return booking(db, pid)
+async def placement(db: Database, pid: UUID, request: Request) -> Row:
+    from modules.sponsorships.polar import configured
+
+    item = booking(db, pid)
+    item["polar_enabled"] = configured(request.scope["env"])
+    item["polar_pending"] = bool(
+        db.scalar(
+            text(
+                "SELECT 1 FROM sponsorship.polar_ledger WHERE placement=:id AND status='PROCESSING'"
+            ),
+            {"id": pid},
+        )
+    )
+    return item
 
 
 @router.get("/sponsorships/{cid}/reservations")
@@ -70,17 +83,17 @@ def allocate(
     return booking(db, identifier)
 
 
-@router.post("/sponsorships/{cid}/reservations")
+@router.post("/sponsorships/{cid}/reservations", dependencies=[write_limit])
 async def reserve(db: Database, cid: UUID, request: Reservation) -> Row:
     return allocate(db, request, cid)
 
 
-@router.post("/sponsorships/{cid}/waitlist")
+@router.post("/sponsorships/{cid}/waitlist", dependencies=[write_limit])
 async def waitlist(db: Database, cid: UUID, request: Reservation) -> Row:
     return allocate(db, request.model_copy(update={"wait_if_full": True}), cid)
 
 
-@router.post("/waitlist/{pid}/leave")
+@router.post("/waitlist/{pid}/leave", dependencies=[write_limit])
 async def leave(db: Database, pid: UUID) -> Row:
     require_role(db, "developer")
     if not db.scalar(text("SELECT sponsorship.leave_queue(:id)"), {"id": pid}):
@@ -88,6 +101,6 @@ async def leave(db: Database, pid: UUID) -> Row:
     return {"ok": True}
 
 
-@router.post("/placements/{pid}/renew")
+@router.post("/placements/{pid}/renew", dependencies=[write_limit])
 async def renew(db: Database, pid: UUID, request: Renewal) -> Row:
     return allocate(db, request, parent=pid)

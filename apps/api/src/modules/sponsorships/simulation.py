@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from dependencies.limits import write_limit
 from modules.developers.access import Database, as_actor, require_role
 from modules.discovery.routes import Row, changed, rows
 from modules.sponsorships.routes import Page
@@ -93,7 +94,7 @@ async def webhook(request: Request, env: Sandbox) -> Row:
         return settle(db, event)
 
 
-@router.post("/placements/{pid}/checkout")
+@router.post("/placements/{pid}/checkout", dependencies=[write_limit])
 async def checkout(db: Database, pid: UUID, cmd: Command, env: Sandbox) -> Row:
     require_role(db, "developer")
     attempt = db.scalar(
@@ -122,14 +123,17 @@ async def order(db: Database, oid: UUID, env: Sandbox) -> Row:
 async def subscriptions(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
     return rows(
         db,
-        """SELECT * FROM sponsorship.receipts WHERE environment IS NULL OR environment=:env
+        """SELECT r.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+        FROM sponsorship.receipts r
+        LEFT JOIN sponsorship.polar_ledger p ON p.attempt=r.attempt
+        WHERE environment IS NULL OR environment=:env
        ORDER BY starts DESC,id LIMIT 20 OFFSET :offset""",
         env=env,
         offset=20 * (page - 1),
     )
 
 
-@router.post("/subscriptions/{cid}/change-plan")
+@router.post("/subscriptions/{cid}/change-plan", dependencies=[write_limit])
 async def change(db: Database, cid: UUID, choice: Plan) -> Row:
     return changed(
         db.scalar(
@@ -139,13 +143,18 @@ async def change(db: Database, cid: UUID, choice: Plan) -> Row:
     )
 
 
-@router.post("/subscriptions/{cid}/cancel-renewal")
+@router.post("/subscriptions/{cid}/cancel-renewal", dependencies=[write_limit])
 async def stop(db: Database, cid: UUID) -> Row:
     return changed(db.scalar(text("SELECT sponsorship.subscription_change(:id,null)"), {"id": cid}))
 
 
-@router.post("/placements/{pid}/cancel")
-async def cancel(db: Database, pid: UUID) -> Row:
+@router.post("/placements/{pid}/cancel", dependencies=[write_limit])
+async def cancel(db: Database, pid: UUID, env: Sandbox) -> Row:
+    if db.scalar(
+        text("SELECT sponsorship.request_polar_refund(:pid,null,null,:env)"),
+        {"pid": pid, "env": env},
+    ):
+        return {"status": "REFUND_PENDING"}
     status = db.scalar(text("SELECT sponsorship.cancel_term(:id,null,null)"), {"id": pid})
     if not status:
         raise HTTPException(409, "Check your payment status before cancelling.")
@@ -157,14 +166,17 @@ async def payments(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
     require_role(db, "administrator")
     return rows(
         db,
-        """SELECT * FROM sponsorship.admin_payments WHERE environment=:env
+        """SELECT a.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+        FROM sponsorship.admin_payments a
+        LEFT JOIN sponsorship.polar_ledger p ON p.attempt=a.id
+        WHERE a.environment=:env
       ORDER BY created_at DESC,id LIMIT 20 OFFSET :offset""",
         env=env,
         offset=(page - 1) * 20,
     )
 
 
-@router.post("/test/payments/{attempt}/outcome")
+@router.post("/test/payments/{attempt}/outcome", dependencies=[write_limit])
 async def simulate(
     db: Database, attempt: UUID, cmd: Outcome, env: Sandbox, request: Request
 ) -> Row:
@@ -197,9 +209,14 @@ async def simulate(
     return settle(db, verify(secret, env, raw, signature(secret, raw)))
 
 
-@router.post("/admin/payments/{attempt}/refund")
+@router.post("/admin/payments/{attempt}/refund", dependencies=[write_limit])
 async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row:
     require_role(db, "administrator")
+    if db.scalar(
+        text("SELECT sponsorship.request_polar_refund(null,:id,:reason,:env)"),
+        {"id": attempt, "reason": data.reason, "env": env},
+    ):
+        return {"ok": True, "pending": True}
     return changed(
         db.scalar(
             text("""SELECT sponsorship.cancel_term(null,id,:reason)
@@ -209,7 +226,7 @@ async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row
     )
 
 
-@router.post("/admin/payments/reconcile")
+@router.post("/admin/payments/reconcile", dependencies=[write_limit])
 async def reconcile(db: Database, env: Sandbox) -> Row:
     require_role(db, "administrator")
     return {"repaired": db.scalar(text("SELECT sponsorship.admin_reconcile(:env)"), {"env": env})}

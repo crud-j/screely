@@ -1,5 +1,35 @@
 # Screely documentation
 
+[Phase 3A release checks and pricing](12-change-records/2026-12-13_2002_phase3a-release.md)
+
+[Private Worker registration](12-change-records/2026-12-13_1946_core-handler.md)
+
+[Clean Python Worker builds](12-change-records/2026-12-13_1940_pywrangler.md)
+
+[Cold reads and pricing implementation](12-change-records/2026-12-13_1934_api-entrypoint.md)
+
+[Phase 3A cold reads and pricing visibility](3-architecture/TDD_PHASE_3A_COLD_READS_2026-12-13.md)
+
+[Local scheduled handler verification](12-change-records/2026-12-13_1912_local-schedule.md)
+
+[Phase 3A deployment and performance results](12-change-records/2026-12-13_1910_phase3a-verification.md)
+
+[Phase 3A Worker route preparation](12-change-records/2026-12-13_1858_phase3a-routing.md)
+
+[Phase 3A staging payment, quotas and release checks](12-change-records/2026-12-13_1853_phase3a-staging.md)
+
+[Phase 3A tax handling and staging checks](12-change-records/2026-12-13_1828_phase3a-checkout.md)
+
+[Phase 3A shared limits, read performance and Polar sandbox](12-change-records/2026-12-13_1758_phase3a-reliability.md)
+
+[Phase 3A reliability and Polar sandbox design](3-architecture/TDD_PHASE_3A_RELIABILITY_2026-12-13.md)
+
+[Phase 3A local plan review and verification](12-change-records/2026-12-13_1701_phase3a-local-review.md)
+
+[Sponsored-event validation and staging burst check](12-change-records/2026-12-13_1558_burst-limit-verification.md)
+
+[Phase 3A release rehearsal](12-change-records/2026-12-13_1417_rehearsal.md)
+
 [Sponsorship notifications and delivery](12-change-records/2026-12-13_1407_notices.md)
 
 [Private sponsor reporting](12-change-records/2026-12-13_1400_reports.md)

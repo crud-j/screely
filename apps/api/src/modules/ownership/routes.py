@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
+from dependencies.limits import write_limit
 from modules.catalog.routes import app_slug
 from modules.developers.access import Actor, Database, as_actor, require_role
 from modules.discovery.routes import Row, rows
@@ -65,7 +66,7 @@ async def owned(db: Database, page: Page = 1) -> list[Row]:
     )
 
 
-@router.post("/apps/{slug}/ownership-checks", status_code=201)
+@router.post("/apps/{slug}/ownership-checks", status_code=201, dependencies=[write_limit])
 async def start(request: Request, actor: Actor, slug: Slug, payload: Start) -> Row:
     try:
         item = parse_store(payload.store_url)
@@ -104,7 +105,7 @@ async def get_check(db: Database, cid: UUID) -> Row:
     return check(db, cid)
 
 
-@router.post("/ownership-checks/{cid}/verify")
+@router.post("/ownership-checks/{cid}/verify", dependencies=[write_limit])
 async def verify(request: Request, actor: Actor, cid: UUID) -> Row:
     async with as_actor(request, actor) as db:
         site = db.scalar(
@@ -126,7 +127,7 @@ async def verify(request: Request, actor: Actor, cid: UUID) -> Row:
         )
 
 
-@router.post("/ownership-checks/{cid}/evidence")
+@router.post("/ownership-checks/{cid}/evidence", dependencies=[write_limit])
 async def evidence(db: Database, cid: UUID, payload: Evidence) -> Row:
     return require_change(
         db.scalar(
@@ -136,7 +137,7 @@ async def evidence(db: Database, cid: UUID, payload: Evidence) -> Row:
     )
 
 
-@router.post("/apps/{slug}/claims")
+@router.post("/apps/{slug}/claims", dependencies=[write_limit])
 async def claim(db: Database, slug: Slug, payload: Claim) -> Row:
     return require_change(
         db.scalar(
@@ -157,7 +158,7 @@ async def claims(db: Database, review: bool = False, page: Page = 1) -> list[Row
     )
 
 
-@router.post("/{kind}/{cid}/review")
+@router.post("/{kind}/{cid}/review", dependencies=[write_limit])
 async def review_check(
     db: Database, kind: Literal["claims", "ownership-checks"], cid: UUID, payload: Review
 ) -> Row:

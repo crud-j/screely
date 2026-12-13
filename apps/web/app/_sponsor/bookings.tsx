@@ -15,6 +15,10 @@ export type Booking = {
   ends: string;
   deadline: string | null;
   renewable: boolean;
+  polar_enabled?: boolean;
+  polar_pending?: boolean;
+  polar?: boolean;
+  refund_pending?: boolean;
 };
 export async function Bookings({
   id,
@@ -55,7 +59,7 @@ export async function Bookings({
                     b.id
                   }
                 >
-                  Simulate checkout
+                  Test checkout
                 </Link>
               )}
             </p>
