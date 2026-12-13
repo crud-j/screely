@@ -18,7 +18,9 @@ GRANT screely_profile_reader TO screely_staging_worker WITH INHERIT FALSE, SET T
 
 The staging environment binds `HYPERDRIVE` to `screely-staging-postgres`, which connects directly to Supabase over TLS with query caching disabled. The Hyperdrive login has no direct table grants. The profile repository switches roles and sets the verified user ID for the duration of each profile transaction.
 
-Set the staging Supabase publishable key with `pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY --env staging` from `apps/api`. The staging Supabase URL is set in Wrangler. From the same directory, run `uv run --locked pywrangler deploy --env staging`.
+Set the staging Supabase publishable key with `pnpm exec wrangler secret put SUPABASE_PUBLISHABLE_KEY --env staging` from `apps/api`. The staging Supabase URL is set in Wrangler. From that directory deploy the private FastAPI binding first with `uv run --locked pywrangler deploy -c core.toml --env staging`, then the public API with `pnpm exec wrangler deploy --env staging`. Both configs must reference the same Hyperdrive ID. The existing API owns the RequestLimits namespace, queue consumer, schedule and secrets. The private Worker requires this namespace and has no public route. Serve both locally with `pnpm --filter @screely/api dev --env local-db --local --test-scheduled` from the repository root.
+
+The API uses [node-postgres on Hyperdrive](https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-drivers-and-libraries/node-postgres/) for readiness, current plans, the first unfiltered catalog page and active sponsorships. The default, filtered and private paths must agree on visibility. Roll back to the prior Python API deployment if a contract check fails. Retain the private binding until rollback is verified.
 
 The hosted readiness check should return HTTP 200 with `{"status":"ok"}` and `Cache-Control: no-store`. [Staging API readiness](https://screely-api-staging.screely-staging.workers.dev/health/ready).
 

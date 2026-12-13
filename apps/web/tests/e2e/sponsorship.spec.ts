@@ -20,23 +20,37 @@ for (const width of [390, 1440]) {
           ? "http://localhost:3000"
           : "";
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(origin + "/pricing");
-    const cards = page.getByRole("article");
-    await expect(cards).toHaveCount(3);
-    for (const [name, price, weight] of [
-      ["Silver", 19, 1],
-      ["Gold", 49, 2],
-      ["Diamond", 99, 4],
-    ] as const) {
-      const card = cards.filter({
-        has: page.getByRole("heading", { name, exact: true }),
-      });
-      await expect(card).toContainText(`$${price} USD / reserved month`);
-      await expect(card).toContainText(`Rotation weight ${weight}×`);
+    for (const theme of ["dark", "light"]) {
+      await page.goto(origin + (theme === "dark" ? "/" : "/#discover"));
+      const pricing = page
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: "Pricing" });
+      await expect(pricing).toHaveAttribute(
+        "href",
+        theme === "dark" ? "/pricing?theme=dark" : "/pricing",
+      );
+      await expect(pricing).toBeInViewport();
+      await pricing.click();
+      await expect(
+        page.locator('[data-theme="' + theme + '"] main'),
+      ).toBeVisible();
+      const cards = page.getByRole("article");
+      await expect(cards).toHaveCount(3);
+      for (const [name, price, weight] of [
+        ["Silver", 19, 1],
+        ["Gold", 49, 2],
+        ["Diamond", 99, 4],
+      ] as const) {
+        const card = cards.filter({
+          has: page.getByRole("heading", { name, exact: true }),
+        });
+        await expect(card).toContainText(`$${price} USD / reserved month`);
+        await expect(card).toContainText(`Rotation weight ${weight}×`);
+      }
+      expect(
+        await page.locator("body").evaluate((body) => body.scrollWidth),
+      ).toBeLessThanOrEqual(width);
     }
-    expect(
-      await page.locator("body").evaluate((body) => body.scrollWidth),
-    ).toBeLessThanOrEqual(width);
     await page.getByRole("link", { name: "Choose a verified app" }).click();
     await expect(
       page.getByRole("heading", { name: "Sign in to Screely" }),

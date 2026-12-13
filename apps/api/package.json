@@ -3,13 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "uv run --locked pywrangler dev",
+    "dev": "uv run --locked pywrangler dev -c wrangler.toml -c core.toml",
     "lint": "uv run --locked ruff check .",
     "format": "uv run --locked ruff format .",
     "format:check": "uv run --locked ruff format --check .",
     "typecheck": "uv run --locked mypy",
-    "test": "uv run --locked pytest && node --test tests/thumbnail.test.mjs",
+    "test": "uv run --locked pytest && node --test tests/*.test.mjs",
     "migrations:check": "uv run --locked alembic heads && uv run --locked alembic history",
-    "cloudflare:build": "uv run --locked pywrangler deploy --dry-run --outdir .wrangler/dry-run"
+    "cloudflare:build": "uv run --locked pywrangler deploy -c core.toml --dry-run --outdir .wrangler/dry-core && wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
   }
 }

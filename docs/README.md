@@ -1,5 +1,9 @@
 # Screely documentation
 
+[Cold reads and pricing implementation](12-change-records/2026-12-13_1934_api-entrypoint.md)
+
+[Phase 3A cold reads and pricing visibility](3-architecture/TDD_PHASE_3A_COLD_READS_2026-12-13.md)
+
 [Local scheduled handler verification](12-change-records/2026-12-13_1912_local-schedule.md)
 
 [Phase 3A deployment and performance results](12-change-records/2026-12-13_1910_phase3a-verification.md)

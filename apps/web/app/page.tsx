@@ -1,15 +1,10 @@
-import localFont from "next/font/local";
+import { jakarta } from "./_landing/font";
 import Link from "next/link";
 import { readSession } from "./_identity/session";
 import { seo } from "./_server/seo";
 import { Landing } from "./_landing/zipper";
 import Image from "next/image";
 import styles from "./_landing/landing.module.css";
-
-const jakarta = localFont({
-  src: "./_landing/plus-jakarta-sans.woff2",
-  weight: "400 800",
-});
 
 const logo = "/assets/icons/Screely-Electric-Blue.png";
 const home = seo(

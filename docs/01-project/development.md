@@ -10,7 +10,7 @@ uv sync --locked --project apps/api
 pnpm dev
 ```
 
-The Next.js app runs on `http://localhost:3000`. Wrangler serves FastAPI on `http://127.0.0.1:8787`. Run `pnpm --filter @screely/web dev` or `pnpm --filter @screely/api dev` to start one app at a time. The web Worker exposes `/health`. The API exposes `/health`, `/health/live`, and `/health/ready`. Readiness returns HTTP 503 until its Hyperdrive binding can execute a database probe. `/docs` on the API serves the generated OpenAPI UI.
+The Next.js app runs on `http://localhost:3000`. Wrangler serves the API entrypoint and its private FastAPI binding on `http://127.0.0.1:8787`. Run `pnpm --filter @screely/web dev` or `pnpm --filter @screely/api dev` to start one app at a time. The web Worker exposes `/health`. The API exposes `/health`, `/health/live`, and `/health/ready`. Readiness returns HTTP 503 until its Hyperdrive binding can execute a database probe. `/docs` on the API serves the generated OpenAPI UI.
 
 See [environment variable names](../../.env.example) and the [database setup](../04-database/development.md). Next.js reads web configuration from `apps/web/.env.local` when needed. The Python Worker reads its runtime bindings from Wrangler. The initial web page and API liveness do not require credentials.
 
@@ -29,7 +29,7 @@ Wait for `http://127.0.0.1:8787/health/ready` to return HTTP 200. Set `SCREELY_A
 
 The staging webhook handles staging orders. To test local reconciliation after a sandbox payment, trigger the local schedule at `http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=*/5+*+*+*+*` in test mode and refresh subscriptions. Local and staging records remain separate. Use synthetic data and the published sandbox card. Keep payment details and checkout URLs out of logs.
 
-Run `node scripts/verification/phase3a.mjs local` to measure four simultaneous uncached reads. With a fresh 60-second event window, add `--burst` to check 120 invalid events and ten throttled requests. Avoid other catalog traffic during the probe. A nonzero exit is a failed probe. The [staging verification record](../12-change-records/2026-12-13_1910_phase3a-verification.md) includes startup and sustained samples.
+Run `node scripts/verification/phase3a.mjs local` to measure four simultaneous uncached reads over 20 rounds including first use. Add `--extended` for 60. Allow a fresh 60-second read budget between runs. Pricing opens from either landing header, at `/pricing?theme=dark` or `/pricing`. With a fresh 60-second event window, add `--burst` to check 120 invalid events and ten throttled requests. Avoid other catalog traffic during the probe. A nonzero exit is a failed probe. The [staging verification record](../12-change-records/2026-12-13_1910_phase3a-verification.md) includes startup and sustained samples.
 
 ## Verify the workspace
 

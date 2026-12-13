@@ -1,48 +1,108 @@
+import Image from "next/image";
 import Link from "next/link";
-import { plans, button } from "../_sponsor/cards";
+import { jakarta } from "../_landing/font";
+import { plans } from "../_sponsor/cards";
+import styles from "./pricing.module.css";
+
 export const dynamic = "force-dynamic";
-export default async function Pricing() {
-  const prices = await plans();
+export const metadata = { title: "Sponsorship pricing · Screely" };
+
+export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
+  const [prices, { theme }] = await Promise.all([plans(), searchParams]);
+  const dark = theme === "dark";
+  const back = dark ? "/" : "/#discover";
   return (
-    <main className="mx-auto grid max-w-5xl gap-8 px-6 py-16">
-      <Link href="/apps" className="underline">
-        Screely catalog
-      </Link>
-      <h1 className="text-4xl font-semibold tracking-tight">
-        Sponsor your app
-      </h1>
-      <p className="max-w-2xl">
-        Promote a verified app in the public catalog. Three cards rotate among
-        up to nine apps. Every plan includes your headline, one approved
-        screenshot and the same reporting.
-      </p>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {prices.map((p) => (
-          <article
-            className="grid gap-4 rounded-2xl border border-slate-200 p-6"
-            key={p.plan}
-          >
-            <h2 className="text-xl font-semibold">{p.plan}</h2>
-            <p>
-              <strong className="text-4xl">${p.cents / 100}</strong>{" "}
-              {p.currency} / reserved month
-            </p>
-            <p>Rotation weight {p.weight}×</p>
-          </article>
-        ))}
-      </div>
-      {!prices.length ? (
-        <p role="alert">Plans unavailable.</p>
-      ) : (
-        <Link href="/dashboard/sponsorships/new" className={button}>
-          Choose a verified app
+    <div
+      className={`${jakarta.className} ${styles.page}`}
+      data-theme={dark ? "dark" : "light"}
+    >
+      <header>
+        <Link href={back} className={styles.brand}>
+          <Image
+            src={
+              dark
+                ? "/assets/icons/Screely-Electric-Blue-160.png"
+                : "/assets/icons/Screely-Indigo-160.png"
+            }
+            width={40}
+            height={40}
+            unoptimized
+            alt=""
+          />
+          Screely
         </Link>
-      )}
-      <p>
-        Weights affect selection and order. No position or impression count is
-        guaranteed. Pay within 24 hours of approval and reservation. Each
-        renewal requires a new booking. Test checkout only.
-      </p>
-    </main>
+        <Link href="/apps">
+          View catalog <span aria-hidden="true">↗</span>
+        </Link>
+      </header>
+      <main>
+        <h1>Sponsor your app.</h1>
+        <p className={styles.lede}>
+          Put your app in front of people exploring the{" "}
+          <Link href="/apps">Screely catalog</Link>. Three sponsored spots
+          rotate among up to nine apps.
+        </p>
+        {prices.length ? (
+          <>
+            <div className={styles.tiers}>
+              {prices.map(({ plan, cents, weight, currency }) => (
+                <article data-plan={plan} key={plan}>
+                  <div className={styles.screens} aria-hidden="true">
+                    {Array.from({ length: weight }, (_, i) => (
+                      <i
+                        key={i}
+                        style={{
+                          transform: `translateX(${i * 12}px) rotate(${-14 + i * 8}deg)`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <h2>{plan}</h2>
+                  <p className={styles.amount}>
+                    <strong>
+                      {"$"}
+                      {cents / 100}
+                    </strong>{" "}
+                    {currency} / reserved month
+                  </p>
+                  <p className={styles.weight}>Rotation weight {weight}×</p>
+                </article>
+              ))}
+            </div>
+            <p className={styles.note}>
+              Higher weights improve the odds of appearing and being shown
+              first. Positions and impression counts vary.
+            </p>
+            <div className={styles.action}>
+              <Link href="/dashboard/sponsorships/new">
+                Choose a verified app <span aria-hidden="true">→</span>
+              </Link>
+              <p>Sandbox checkout only. No real charges.</p>
+            </div>
+          </>
+        ) : (
+          <p role="alert">
+            Plans unavailable.{" "}
+            <a href={dark ? "/pricing?theme=dark" : "/pricing"}>Try again</a>
+          </p>
+        )}
+        <section aria-label="Sponsorship details">
+          <div>
+            <h2>What’s included</h2>
+            <p>
+              Every plan includes a custom headline, one approved screenshot and
+              the same impression and click reports.
+            </p>
+          </div>
+          <div>
+            <h2>When you pay</h2>
+            <p>
+              After approval, you have 24 hours to pay once a spot is reserved.
+              Each renewal requires a new booking.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

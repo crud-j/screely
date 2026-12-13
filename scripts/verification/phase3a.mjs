@@ -14,7 +14,8 @@ const paths = [
   sponsored,
 ];
 const samples = paths.map(() => []);
-for (let i = 0; i < 21; i++) {
+const rounds = process.argv.includes("--extended") ? 60 : 20;
+for (let i = 0; i < rounds; i++) {
   await Promise.all(
     paths.map(async (path, index) => {
       const start = performance.now();
@@ -25,16 +26,22 @@ for (let i = 0; i < 21; i++) {
         path + " responded " + response.status,
       );
       const data = await response.json();
-      if (i) samples[index].push(Math.round(performance.now() - start));
+      samples[index].push(performance.now() - start);
+      assert.match(response.headers.get("cache-control") ?? "", /no-store/);
       if (index === 0) assert.equal(data.status, "ok");
       if (index === 1) assert(Array.isArray(data.items));
       if (index === 2)
         assert.deepEqual(
-          data.map(({ plan, cents, currency }) => [plan, cents, currency]),
+          data.map(({ plan, cents, currency, weight }) => [
+            plan,
+            cents,
+            currency,
+            weight,
+          ]),
           [
-            ["Silver", 1900, "USD"],
-            ["Gold", 4900, "USD"],
-            ["Diamond", 9900, "USD"],
+            ["Silver", 1900, "USD", 1],
+            ["Gold", 4900, "USD", 2],
+            ["Diamond", 9900, "USD", 4],
           ],
         );
       if (index === 3) assert(Array.isArray(data) && data.length <= 3);
@@ -42,14 +49,17 @@ for (let i = 0; i < 21; i++) {
   );
 }
 for (const [i, series] of samples.entries()) {
+  const first = series[0];
   series.sort((a, b) => a - b);
+  const p95 = series[Math.ceil(rounds * 0.95) - 1];
   console.log(paths[i], {
     n: series.length,
-    p50: series[9],
-    p95: series[18],
-    max: series[19],
+    first: Math.round(first),
+    p50: Math.round(series[rounds / 2 - 1]),
+    p95: Math.round(p95),
+    max: Math.round(series.at(-1)),
   });
-  if (series[18] >= 500) process.exitCode = 1;
+  if (p95 >= 500) process.exitCode = 1;
 }
 if (process.argv.includes("--burst")) {
   let refused = 0;
