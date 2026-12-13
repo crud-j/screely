@@ -1,5 +1,7 @@
 # Screely documentation
 
+[Phase 3A tax handling and staging checks](12-change-records/2026-12-13_1828_phase3a-checkout.md)
+
 [Phase 3A shared limits, read performance and Polar sandbox](12-change-records/2026-12-13_1758_phase3a-reliability.md)
 
 [Phase 3A reliability and Polar sandbox design](3-architecture/TDD_PHASE_3A_RELIABILITY_2026-12-13.md)

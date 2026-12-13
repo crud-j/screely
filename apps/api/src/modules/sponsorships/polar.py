@@ -155,12 +155,21 @@ def signed(secret: str, eid: str, stamp: str, signature: str, raw: bytes) -> boo
 
 
 def order_result(data: Row, item: Row) -> str:
+    # A fixed price can include sales tax. Polar reports the refundable
+    # principal separately from tax, even for an inclusive price.
+    net, tax, total = data.get("net_amount"), data.get("tax_amount"), data.get("total_amount")
     if (
         data.get("checkout_id") != str(item["checkout"])
         or data.get("product_id") != str(item["product"])
         or data.get("subscription_id") is not None
         or data.get("currency") != "usd"
-        or data.get("net_amount") != item["cents"]
+        or type(net) is not int
+        or type(tax) is not int
+        or type(total) is not int
+        or net <= 0
+        or tax < 0
+        or net + tax != total
+        or item["cents"] not in (net, total)
         or data.get("discount_amount") != 0
         or data.get("metadata", {}).get("attempt") != str(item["attempt"])
         or data.get("metadata", {}).get("environment") != item["environment"]
@@ -170,15 +179,36 @@ def order_result(data: Row, item: Row) -> str:
         data.get("status") == "paid"
         and data.get("paid") is True
         and data.get("refunded_amount") == 0
+        and data.get("refunded_tax_amount") == 0
     ):
         return "PAID"
-    if data.get("status") == "refunded" and data.get("refunded_amount") == item["cents"]:
+    if (
+        data.get("status") == "refunded"
+        and data.get("refunded_amount") == net
+        and data.get("refunded_tax_amount") == tax
+    ):
         return "REFUNDED"
     raise HTTPException(409, "Awaiting payment or full refund.")
 
 
 async def resolve(env: Any, item: Row, eid: str, order: Row | None = None) -> None:
     result = order_result(order, item) if order else "DECLINED"
+    if order and order["tax_amount"]:
+        # The order does not carry tax_behavior. Check the authoritative
+        # checkout before deciding whether the quote includes tax.
+        session = await provider(env, f"checkouts/{item['checkout']}")
+        behavior = session.get("tax_behavior")
+        quoted = order["total_amount"] if behavior == "inclusive" else order["net_amount"]
+        if (
+            behavior not in ("inclusive", "exclusive")
+            or quoted != item["cents"]
+            or session.get("id") != str(item["checkout"])
+            or session.get("amount") != quoted
+            or session.get("product_id") != str(item["product"])
+            or session.get("currency") != "usd"
+            or any(session.get(k) != order[k] for k in ("net_amount", "tax_amount", "total_amount"))
+        ):
+            raise HTTPException(409, "Taxed order does not match checkout.")
     async with jobs(env) as db:
         if not db.scalar(
             text("""
@@ -272,13 +302,14 @@ async def sync_item(env: Any, item: Row) -> None:
         # pass before retrying after a lost response. Never refund a partial amount.
         if (
             order["id"] != str(item["provider_order"])
-            or order["refundable_amount"] != item["cents"]
+            or order["refundable_amount"] != order["net_amount"]
+            or order["refundable_tax_amount"] != order["tax_amount"]
         ):
             raise HTTPException(409, "Check refundable amount.")
         await provider(
             env,
             "refunds/",
-            {"order_id": order["id"], "reason": "customer_request", "amount": item["cents"]},
+            {"order_id": order["id"], "reason": "customer_request", "amount": order["net_amount"]},
         )
 
 

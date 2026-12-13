@@ -75,10 +75,7 @@ queue = "screely-notices-staging"
 max_batch_size = 5
 max_batch_timeout = 5
 
-# Keep the synchronous PostgreSQL round trips near Supabase Tokyo.
-[env.staging.placement]
-region = "aws:ap-northeast-1"
-
+# Use default edge placement for the single-round-trip public catalog.
 [env.staging.vars]
 SCREELY_ENV = "staging"
 SUPABASE_URL = "https://cqyubceblwtyquvwyxdx.supabase.co"
