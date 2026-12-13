@@ -1,0 +1,19 @@
+.device {
+  position: relative;
+  aspect-ratio: 77.6 / 163;
+  border-radius: 15.8% / 7.52%;
+  overflow: hidden;
+  background: #030303;
+  box-shadow:
+    0 0 0 1px #ffffff65,
+    0 6px 24px #0008;
+  user-select: none;
+}
+.device img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

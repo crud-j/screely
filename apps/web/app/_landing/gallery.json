@@ -38,6 +38,7 @@
   },
   {
     "title": "Things 3",
+    "gridOrder": 3,
     "category": "Productivity",
     "developer": "Cultured Code GmbH & Co. KG",
     "ratings": 28182,
@@ -112,6 +113,8 @@
   },
   {
     "title": "Headspace: Sleep & Meditation",
+    "gridOrder": 1,
+    "previewScreens": [1, 2, 4],
     "category": "Mindfulness",
     "developer": "Headspace Inc.",
     "ratings": 973690,
@@ -149,6 +152,7 @@
   },
   {
     "title": "Halide Mark III - Pro Camera",
+    "gridOrder": 2,
     "category": "Photo & Video",
     "developer": "Lux Optics Incorporated",
     "ratings": 13773,

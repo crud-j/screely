@@ -11,6 +11,10 @@ test("browses published apps without signing in", async ({ page, request }) => {
   }
 
   await page.goto("/");
+  await expect(
+    page.getByRole("region", { name: "Introduction" }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Open screen library" }).click();
   await page.getByRole("link", { name: "Browse apps" }).click();
   await expect(
     page.getByRole("heading", { name: "Application catalog" }),
