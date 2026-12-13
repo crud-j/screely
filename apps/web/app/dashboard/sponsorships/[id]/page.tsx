@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Shell } from "../../../_workflow/shell";
 import { Editor, Preview, type Card } from "../../../_sponsor/cards";
 import { loadWorkflow } from "../../../_workflow/service";
+import { Bookings } from "../../../_sponsor/bookings";
 export default async function Page({
   params,
 }: {
@@ -19,6 +20,12 @@ export default async function Page({
   const current = data.data[0];
   return (
     <Shell title={current.name}>
+      <Bookings
+        id={id}
+        approved={data.data.some(
+          (c) => c.status === "APPROVED" && c.verified && !!c.image,
+        )}
+      />
       {data.data
         .filter((c) => c.status !== "OLD")
         .map((c) => (
