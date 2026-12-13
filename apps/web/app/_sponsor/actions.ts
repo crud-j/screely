@@ -17,6 +17,26 @@ export async function sponsorAction(
     dest = "/dashboard/sponsorships";
   if (id && !uuid.test(id)) return "Check the campaign.";
   switch (action) {
+    case "reserve":
+    case "renew":
+    case "leave": {
+      const pid = v("placement");
+      if (!id || (action !== "reserve" && !uuid.test(pid)))
+        return "Check booking.";
+      path =
+        action === "reserve"
+          ? "sponsorships/" + id + "/reservations"
+          : action === "renew"
+            ? "placements/" + pid + "/renew"
+            : "waitlist/" + pid + "/leave";
+      body =
+        action === "leave"
+          ? {}
+          : { key: v("key"), wait_if_full: form.has("wait") };
+      if (action === "reserve") body.starts = v("starts");
+      dest += "/" + id;
+      break;
+    }
     case "card":
       path = id ? "sponsorships/" + id + "/versions" : "sponsorships";
       body = {
@@ -40,6 +60,12 @@ export async function sponsorAction(
     return "Couldn’t confirm this action. Refresh before retrying.";
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
+    if (detail?.detail === "APP_BOOKING_OVERLAP")
+      return "This app already has a booking on those dates. Choose a later start.";
+    if (["FULL", "PRIORITY"].includes(detail?.detail))
+      return "No places available. Join the waitlist or choose later dates.";
+    if (detail?.detail === "INVALID_DATE")
+      return "Select a future date and time.";
     return typeof detail?.detail === "string"
       ? detail.detail
       : "Check the details and try again.";

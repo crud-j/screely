@@ -87,6 +87,8 @@ jobs:
           DATABASE_URL="$database_url?sslmode=disable" \
             uv run --locked --project apps/api alembic -c apps/api/alembic.ini upgrade head
           supabase test db --local
+          DATABASE_URL="$database_url" SCREELY_RACE_TEST=1 \
+            uv run --locked --project apps/api pytest apps/api/tests/test_booking_race.py
           supabase db query --local --yes --file supabase/fixtures/catalog.sql
 
           export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="$database_url"
@@ -104,7 +106,7 @@ jobs:
           SCREELY_IDENTITY_TEST=1 \
             SCREELY_CATALOG_TEST=1 \
             SCREELY_SUBMISSION_TEST=1 \
-          SCREELY_OWNERSHIP_TEST=1 \
+            SCREELY_OWNERSHIP_TEST=1 \
             SUPABASE_URL="$auth_url" \
             SUPABASE_PUBLISHABLE_KEY="$publishable_key" \
             SUPABASE_LOCAL_SERVICE_ROLE_KEY="$service_role_key" \
