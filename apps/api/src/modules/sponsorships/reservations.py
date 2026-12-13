@@ -7,6 +7,7 @@ from sqlalchemy import text
 from dependencies.limits import write_limit
 from modules.developers.access import Database, require_role
 from modules.discovery.routes import Row, rows
+from modules.sponsorships.simulation import CHECKOUT_CAPABILITY, checkout_enabled
 
 router = APIRouter(prefix="/api/v1", tags=["reservations"])
 
@@ -39,30 +40,38 @@ def booking(db: Database, pid: UUID) -> Row:
     return result[0]
 
 
+# Keep the legacy flags for older clients. A pending hosted order is read-only.
+BOOKINGS = f"""SELECT r.*, false AS polar_enabled,
+    EXISTS (SELECT FROM sponsorship.polar_ledger
+            WHERE placement=r.id AND status='PROCESSING') AS polar_pending,
+    {CHECKOUT_CAPABILITY}
+    FROM sponsorship.my_bookings r
+    WHERE NOT EXISTS (SELECT FROM sponsorship.receipts o WHERE o.id=r.id
+        AND o.environment IS NOT NULL AND o.environment<>:env)"""
+
+
 @router.get("/placements/{pid}")
 async def placement(db: Database, pid: UUID, request: Request) -> Row:
-    from modules.sponsorships.polar import configured
-
-    item = booking(db, pid)
-    item["polar_enabled"] = configured(request.scope["env"])
-    item["polar_pending"] = bool(
-        db.scalar(
-            text(
-                "SELECT 1 FROM sponsorship.polar_ledger WHERE placement=:id AND status='PROCESSING'"
-            ),
-            {"id": pid},
-        )
+    found = rows(
+        db,
+        BOOKINGS + " AND r.id=:id",
+        id=pid,
+        enabled=checkout_enabled(request),
+        env=getattr(request.scope.get("env"), "SCREELY_ENV", ""),
     )
-    return item
+    if not found:
+        raise HTTPException(404, "Booking not found.")
+    return found[0]
 
 
 @router.get("/sponsorships/{cid}/reservations")
-async def history(db: Database, cid: UUID) -> list[Row]:
+async def history(db: Database, cid: UUID, request: Request) -> list[Row]:
     return rows(
         db,
-        """SELECT * FROM sponsorship.my_bookings WHERE campaign=:cid
-      ORDER BY ends DESC,id LIMIT 50""",
+        BOOKINGS + " AND r.campaign=:cid ORDER BY r.ends DESC,r.id LIMIT 50",
         cid=cid,
+        enabled=checkout_enabled(request),
+        env=getattr(request.scope.get("env"), "SCREELY_ENV", ""),
     )
 
 

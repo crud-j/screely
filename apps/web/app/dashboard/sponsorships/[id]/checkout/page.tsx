@@ -28,8 +28,8 @@ export default async function Checkout({
   return (
     <Shell title="Test checkout">
       <p className="rounded-xl bg-amber-100 p-4 text-amber-950">
-        Test only. No real charges. Your reservation covers one term and does
-        not renew automatically.
+        Simulated payments only. No real charges. Each reservation covers one
+        calendar month. Renew manually to book another term.
       </p>
       <h2 className="text-xl font-semibold">
         {term.plan} · ${term.cents / 100} {term.currency}
@@ -37,22 +37,9 @@ export default async function Checkout({
       <p>
         <Time value={term.starts} /> until <Time value={term.ends} />
       </p>
-      {term.polar_enabled &&
-        (term.status === "HELD" || term.polar_pending) &&
-        term.deadline && (
-          <SponsorForm action="polar" id={id}>
-            <input type="hidden" name="placement" value={placement} />
-            <input type="hidden" name="key" value={crypto.randomUUID()} />
-            <p>
-              Use test details only. Polar confirms the payment before the
-              placement goes live.
-            </p>
-            <button className={button}>
-              {term.polar_pending ? "Resume" : "Continue to"} Polar sandbox
-            </button>
-          </SponsorForm>
-        )}
-      {term.status === "HELD" && term.deadline ? (
+      {term.polar_pending ? (
+        <p>Historical order pending review. No further payment is needed.</p>
+      ) : term.checkout_enabled && term.status === "HELD" && term.deadline ? (
         <SponsorForm action="checkout" id={id}>
           <input type="hidden" name="placement" value={placement} />
           <input type="hidden" name="key" value={crypto.randomUUID()} />
@@ -62,6 +49,8 @@ export default async function Checkout({
           </p>
           <button className={button}>Submit simulated payment</button>
         </SponsorForm>
+      ) : term.status === "HELD" ? (
+        <p role="status">Test checkout is unavailable for this reservation.</p>
       ) : (
         <p>Booking status · {term.status}</p>
       )}

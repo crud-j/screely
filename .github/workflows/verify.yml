@@ -89,6 +89,10 @@ jobs:
           supabase test db --local
           DATABASE_URL="$database_url" SCREELY_RACE_TEST=1 \
             uv run --locked --project apps/api pytest apps/api/tests/test_booking_race.py
+          DATABASE_URL="$database_url" SCREELY_PAYMENT_TEST=1 \
+            uv run --locked --project apps/api pytest apps/api/tests/test_payment_boundary.py
+          docker exec -i supabase_db_screely psql -X -U postgres -d postgres \
+            < scripts/verification/payment-inventory.sql
           supabase db query --local --yes --file supabase/fixtures/catalog.sql
 
           export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="$database_url"

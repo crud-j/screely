@@ -7,8 +7,23 @@ import styles from "./pricing.module.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sponsorship pricing · Screely" };
 
+const planGuide: Record<string, string> = {
+  Silver: "For a first campaign on a budget.",
+  Gold: "For a launch or a major update.",
+  Diamond: "For your biggest campaign.",
+};
+
+const benefits = [
+  "First-page catalog rotation",
+  "Your own headline",
+  "One approved app screenshot",
+  "Impressions, clicks and click rate",
+  "7-day priority renewal window",
+];
+
 export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
   const [prices, { theme }] = await Promise.all([plans(), searchParams]);
+  const silverWeight = prices.find(({ plan }) => plan === "Silver")?.weight;
   const dark = theme === "dark";
   const back = dark ? "/" : "/#discover";
   return (
@@ -38,7 +53,7 @@ export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
       <main>
         <h1>Sponsor your app.</h1>
         <p className={styles.lede}>
-          Put your app in front of people exploring the{" "}
+          Get discovered on the first page of the{" "}
           <Link href="/apps">Screely catalog</Link>. Three sponsored spots
           rotate among up to nine apps.
         </p>
@@ -46,38 +61,74 @@ export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
           <>
             <div className={styles.tiers}>
               {prices.map(({ plan, cents, weight, currency }) => (
-                <article data-plan={plan} key={plan}>
-                  <div className={styles.screens} aria-hidden="true">
-                    {Array.from({ length: weight }, (_, i) => (
-                      <i
-                        key={i}
-                        style={{
-                          transform: `translateX(${i * 12}px) rotate(${-14 + i * 8}deg)`,
-                        }}
-                      />
-                    ))}
+                <article data-plan={plan} key={plan} aria-labelledby={plan}>
+                  <div className={styles.topline}>
+                    <div className={styles.screens} aria-hidden="true">
+                      {Array.from({ length: weight }, (_, i) => (
+                        <i
+                          key={i}
+                          style={{
+                            transform: `translateX(${i * 12}px) rotate(${-14 + i * 8}deg)`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <p className={styles.weight}>
+                      Rotation weight <strong>{weight}×</strong>
+                    </p>
                   </div>
-                  <h2>{plan}</h2>
+                  <h2 id={plan}>{plan}</h2>
+                  <p className={styles.guide}>{planGuide[plan]}</p>
                   <p className={styles.amount}>
                     <strong>
                       {"$"}
                       {cents / 100}
                     </strong>{" "}
-                    {currency} / reserved month
+                    <span>{currency} / reserved month</span>
                   </p>
-                  <p className={styles.weight}>Rotation weight {weight}×</p>
+                  <ul
+                    className={styles.benefits}
+                    aria-label={`Included with ${plan}`}
+                    role="list"
+                  >
+                    {[
+                      plan === "Silver" || !silverWeight
+                        ? "Standard rotation weight"
+                        : `${weight / silverWeight}× Silver’s chance to appear first`,
+                      ...benefits,
+                    ].map((benefit) => (
+                      <li key={benefit}>
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 20 20"
+                          width="20"
+                          height="20"
+                        >
+                          <path
+                            d="m5.5 10 3 3 6-6"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        {benefit}
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>
             <p className={styles.note}>
-              Higher weights improve the odds of appearing and being shown
-              first. Positions and impression counts vary.
+              Comparisons are for apps in the same rotation. No plan guarantees
+              a position or number of views.
             </p>
             <div className={styles.action}>
               <Link href="/dashboard/sponsorships/new">
                 Choose a verified app <span aria-hidden="true">→</span>
               </Link>
-              <p>Sandbox checkout only. No real charges.</p>
+              <p>Simulated payments only. No real charges.</p>
             </div>
           </>
         ) : (
@@ -88,17 +139,21 @@ export default async function Pricing({ searchParams }: PageProps<"/pricing">) {
         )}
         <section aria-label="Sponsorship details">
           <div>
-            <h2>What’s included</h2>
+            <h2>How rotation works</h2>
             <p>
-              Every plan includes a custom headline, one approved screenshot and
-              the same impression and click reports.
+              Each time someone opens the catalog without filters, Screely picks
+              up to three different apps, one spot at a time. A higher weight
+              improves your chances at each spot. Track results in your private
+              campaign report.
             </p>
           </div>
           <div>
-            <h2>When you pay</h2>
+            <h2>Booking and renewal</h2>
             <p>
-              After approval, you have 24 hours to pay once a spot is reserved.
-              Each renewal requires a new booking.
+              Each booking covers one calendar month. Complete test checkout
+              within 24 hours of reserving a spot. Renew manually by booking
+              another month. Priority opens eight days before your term ends and
+              closes one day before.
             </p>
           </div>
         </section>

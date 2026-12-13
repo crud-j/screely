@@ -1,7 +1,7 @@
 """Isolated checkout simulator. No payment instruments or external payment network."""
 
 import hmac
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -15,13 +15,40 @@ from modules.discovery.routes import Row, changed, rows
 from modules.sponsorships.routes import Page
 
 
+def enabled(bindings: Any) -> bool:
+    key = getattr(bindings, "SIMULATOR_KEY", "")
+    return (
+        getattr(bindings, "SCREELY_ENV", "") in {"local-db", "ci", "staging"}
+        and isinstance(key, str)
+        and len(key) >= 32
+    )
+
+
 def sandbox(request: Request) -> str:
     bindings = request.scope.get("env")
-    env = getattr(bindings, "SCREELY_ENV", "")
-    key = getattr(bindings, "SIMULATOR_KEY", "")
-    if env not in {"local-db", "ci", "staging"} or not key or len(key) < 32:
+    if not enabled(bindings):
         raise HTTPException(404, "Simulator disabled.")
-    return str(env)
+    return str(request.scope["env"].SCREELY_ENV)
+
+
+def checkout_enabled(request: Request) -> bool:
+    bindings = request.scope.get("env")
+    return enabled(bindings) and getattr(bindings, "SIMULATED_CHECKOUT_ENABLED", "") == "true"
+
+
+def require_checkout(request: Request) -> None:
+    if not checkout_enabled(request):
+        raise HTTPException(404, "Simulated checkout is paused.")
+
+
+# All three owner reads use the same scoped views and the database clock.
+# The checkout function rechecks the hold and eligibility under the inventory lock.
+CHECKOUT_CAPABILITY = """
+    :enabled AND r.status='HELD' AND r.deadline>now() AND r.ends>now()
+    AND NOT EXISTS (SELECT FROM sponsorship.polar_ledger WHERE placement=r.id)
+    AND EXISTS (SELECT FROM sponsorship.cards WHERE id=r.campaign AND own
+                AND verified AND image IS NOT NULL AND status='APPROVED')
+    AS checkout_enabled"""
 
 
 Sandbox = Annotated[str, Depends(sandbox)]
@@ -94,23 +121,28 @@ async def webhook(request: Request, env: Sandbox) -> Row:
         return settle(db, event)
 
 
-@router.post("/placements/{pid}/checkout", dependencies=[write_limit])
+@router.post("/placements/{pid}/checkout", dependencies=[Depends(require_checkout), write_limit])
 async def checkout(db: Database, pid: UUID, cmd: Command, env: Sandbox) -> Row:
     require_role(db, "developer")
     attempt = db.scalar(
-        text("SELECT sponsorship.checkout(:pid,:key,:env)"),
+        text("""SELECT sponsorship.checkout(:pid,:key,:env)
+            WHERE NOT EXISTS (SELECT FROM sponsorship.polar_ledger WHERE placement=:pid)"""),
         {"pid": pid, "key": cmd.key, "env": env},
     )
     if not attempt:
         raise HTTPException(409, "Check hold, campaign approval and payment status.")
-    return rows(db, "SELECT * FROM sponsorship.receipts WHERE id=:id", id=pid)[0]
+    return rows(
+        db, "SELECT * FROM sponsorship.receipts WHERE id=:id AND environment=:env", id=pid, env=env
+    )[0]
 
 
 @router.get("/orders/{oid}")
 async def order(db: Database, oid: UUID, env: Sandbox) -> Row:
     found = rows(
         db,
-        "SELECT * FROM sponsorship.receipts WHERE order_id=:id AND environment=:env",
+        """SELECT r.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+           FROM sponsorship.receipts r LEFT JOIN sponsorship.polar_ledger p ON p.attempt=r.attempt
+           WHERE r.order_id=:id AND r.environment=:env""",
         id=oid,
         env=env,
     )
@@ -120,15 +152,16 @@ async def order(db: Database, oid: UUID, env: Sandbox) -> Row:
 
 
 @router.get("/subscriptions")
-async def subscriptions(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
+async def subscriptions(db: Database, env: Sandbox, request: Request, page: Page = 1) -> list[Row]:
     return rows(
         db,
-        """SELECT r.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+        f"""SELECT r.*,p.attempt IS NOT NULL AS polar,p.refund_pending,{CHECKOUT_CAPABILITY}
         FROM sponsorship.receipts r
         LEFT JOIN sponsorship.polar_ledger p ON p.attempt=r.attempt
         WHERE environment IS NULL OR environment=:env
        ORDER BY starts DESC,id LIMIT 20 OFFSET :offset""",
         env=env,
+        enabled=checkout_enabled(request),
         offset=20 * (page - 1),
     )
 
@@ -150,12 +183,13 @@ async def stop(db: Database, cid: UUID) -> Row:
 
 @router.post("/placements/{pid}/cancel", dependencies=[write_limit])
 async def cancel(db: Database, pid: UUID, env: Sandbox) -> Row:
-    if db.scalar(
-        text("SELECT sponsorship.request_polar_refund(:pid,null,null,:env)"),
-        {"pid": pid, "env": env},
-    ):
-        return {"status": "REFUND_PENDING"}
-    status = db.scalar(text("SELECT sponsorship.cancel_term(:id,null,null)"), {"id": pid})
+    status = db.scalar(
+        text("""SELECT sponsorship.cancel_term(:id,null,null) FROM sponsorship.receipts r
+            WHERE r.id=:id AND (r.environment IS NULL OR r.environment=:env)
+            AND NOT EXISTS (SELECT FROM sponsorship.polar_ledger p
+                            WHERE p.placement=r.id AND p.status<>'DECLINED')"""),
+        {"id": pid, "env": env},
+    )
     if not status:
         raise HTTPException(409, "Check your payment status before cancelling.")
     return {"status": status}
@@ -212,15 +246,11 @@ async def simulate(
 @router.post("/admin/payments/{attempt}/refund", dependencies=[write_limit])
 async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row:
     require_role(db, "administrator")
-    if db.scalar(
-        text("SELECT sponsorship.request_polar_refund(null,:id,:reason,:env)"),
-        {"id": attempt, "reason": data.reason, "env": env},
-    ):
-        return {"ok": True, "pending": True}
     return changed(
         db.scalar(
             text("""SELECT sponsorship.cancel_term(null,id,:reason)
-        FROM sponsorship.admin_payments WHERE id=:id AND environment=:env"""),
+        FROM sponsorship.admin_payments WHERE id=:id AND environment=:env
+        AND NOT EXISTS (SELECT FROM sponsorship.polar_ledger WHERE attempt=:id)"""),
             {"id": attempt, "reason": data.reason, "env": env},
         )
     )

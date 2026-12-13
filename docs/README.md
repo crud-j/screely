@@ -1,5 +1,13 @@
 # Screely documentation
 
+**Created:** 2026-12-12 15:12 (Asia/Manila) · **Last updated:** 2026-12-13 22:04 (Asia/Manila)
+
+[Phase 3B implementation plan for sponsorship operations](3-architecture/TDD_PHASE_3B_2026-12-13.md), [acceptance checklist](08-testing/PHASE_3B_QA_2026-12-13.md) and [review record](12-change-records/2026-12-13_2036_phase3b-plan.md). Approved for simulated payments only.
+
+[Pricing card benefits and responsive checks](12-change-records/2026-12-13_2204_pricing-benefits.md)
+
+[B1 implementation and verification](12-change-records/2026-12-13_2143_phase3b-simulation.md) · [Proposed ADR-014 and future provider checklist](11-decisions/ADR-014_sponsorship-payments_2026-12-13.md) · [Checkout controls and inventory](01-project/development.md#run-sponsorship-pricing-locally)
+
 [Phase 3A release checks and pricing](12-change-records/2026-12-13_2002_phase3a-release.md)
 
 [Private Worker registration](12-change-records/2026-12-13_1946_core-handler.md)

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
-for (const width of [390, 1440]) {
+for (const width of [390, 768, 1440]) {
   test(`public pricing shows all three reserved terms at ${width}px`, async ({
     page,
   }) => {
@@ -34,6 +34,10 @@ for (const width of [390, 1440]) {
       await expect(
         page.locator('[data-theme="' + theme + '"] main'),
       ).toBeVisible();
+      await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+      await expect(
+        page.getByText(/one calendar month.*Renew manually/),
+      ).toBeVisible();
       const cards = page.getByRole("article");
       await expect(cards).toHaveCount(3);
       for (const [name, price, weight] of [
@@ -46,7 +50,31 @@ for (const width of [390, 1440]) {
         });
         await expect(card).toContainText(`$${price} USD / reserved month`);
         await expect(card).toContainText(`Rotation weight ${weight}×`);
+        const benefits = card.getByRole("list", {
+          name: `Included with ${name}`,
+        });
+        await expect(benefits.getByRole("listitem")).toHaveText([
+          weight === 1
+            ? "Standard rotation weight"
+            : `${weight}× Silver’s chance to appear first`,
+          "First-page catalog rotation",
+          "Your own headline",
+          "One approved app screenshot",
+          "Impressions, clicks and click rate",
+          "7-day priority renewal window",
+        ]);
+        const heading = await card.getByRole("heading").boundingBox();
+        const amount = await card
+          .getByText(`$${price}`, { exact: true })
+          .boundingBox();
+        expect(amount!.y).toBeGreaterThanOrEqual(heading!.y + heading!.height);
       }
+      await expect(
+        page.getByText(/No plan guarantees a position/),
+      ).toBeVisible();
+      await expect(
+        page.getByText(/within 24 hours of reserving/),
+      ).toBeVisible();
       expect(
         await page.locator("body").evaluate((body) => body.scrollWidth),
       ).toBeLessThanOrEqual(width);
@@ -205,11 +233,20 @@ INSERT INTO public.apps(slug,name,summary,description,status,published_at) VALUE
     await page.getByLabel("Start in your local time").fill(localDate);
     await page.getByRole("button", { name: "Reserve dates" }).click();
     await page.getByRole("link", { name: "Test checkout" }).click();
+    await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Polar|hosted/i }),
+    ).toHaveCount(0);
     await page
       .getByRole("button", { name: "Submit simulated payment" })
       .click();
     await expect(page.getByText(/Order .*PROCESSING/)).toBeVisible();
+    await expect(page.getByText(/Simulated payments only/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /resume|checkout/i }),
+    ).toHaveCount(0);
     await admin.goto("/admin/payments");
+    await expect(admin.getByText(/Simulated payments only/)).toBeVisible();
     await admin.getByRole("button", { name: "Decline payment" }).click();
     await expect(admin.getByText(/DECLINED/)).toBeVisible();
     await page.reload();

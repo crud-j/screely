@@ -27,7 +27,7 @@ export default async function Payments({
         <p role="alert">{res.error}</p>
       ) : (
         <>
-          <p>Administrator testing only. All amounts are simulated.</p>
+          <p>Simulated payments only. Administrator testing only.</p>
           <SponsorForm action="reconcile">
             <button className={button}>Reconcile missing outcomes</button>
           </SponsorForm>
@@ -38,10 +38,18 @@ export default async function Payments({
                 {t.refunded_at ? "REFUNDED" : t.status}
               </h2>
               <p className="text-sm">Order {t.order_id}</p>
-              {t.status === "PROCESSING" &&
-                (t.polar ? (
-                  <p>Awaiting Polar sandbox confirmation.</p>
-                ) : t.simulated ? (
+              {t.polar && (
+                <p>
+                  Historical sandbox order ·{" "}
+                  {t.status === "PROCESSING" ||
+                  (t.refund_pending && !t.refunded_at)
+                    ? "Pending review"
+                    : "Read only"}
+                </p>
+              )}
+              {!t.polar &&
+                t.status === "PROCESSING" &&
+                (t.simulated ? (
                   <p>Awaiting reconciliation · {t.simulated}</p>
                 ) : (
                   <SponsorForm action="outcome" id={t.id}>
@@ -66,32 +74,28 @@ export default async function Payments({
                     </button>
                   </SponsorForm>
                 ))}
-              {t.refund_pending && !t.refunded_at && (
-                <p>Refund requested from Polar sandbox</p>
-              )}
-              {t.status === "PAID" && !t.refunded_at && !t.refund_pending && (
-                <details>
-                  <summary className="cursor-pointer">
-                    Issue full refund
-                  </summary>
-                  <SponsorForm action="refund" id={t.id}>
-                    <label>
-                      Reason
-                      <input
-                        name="reason"
-                        required
-                        maxLength={300}
-                        className={field}
-                      />
-                    </label>
-                    <button className={button}>
-                      {t.polar
-                        ? "Request full sandbox refund"
-                        : "Refund and release now"}
-                    </button>
-                  </SponsorForm>
-                </details>
-              )}
+              {!t.polar &&
+                t.status === "PAID" &&
+                !t.refunded_at &&
+                !t.refund_pending && (
+                  <details>
+                    <summary className="cursor-pointer">
+                      Issue full refund
+                    </summary>
+                    <SponsorForm action="refund" id={t.id}>
+                      <label>
+                        Reason
+                        <input
+                          name="reason"
+                          required
+                          maxLength={300}
+                          className={field}
+                        />
+                      </label>
+                      <button className={button}>Refund and release now</button>
+                    </SponsorForm>
+                  </details>
+                )}
             </article>
           ))}
           {page > 1 && (
