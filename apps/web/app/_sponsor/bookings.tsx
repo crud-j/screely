@@ -66,6 +66,20 @@ export async function Bookings({
               <button className={button}>Leave waitlist</button>
             </SponsorForm>
           )}
+          {b.status === "PAID" && (
+            <p>
+              Renewal priority{" "}
+              <Time
+                value={new Date(
+                  Date.parse(b.ends) - 8 * 86400000,
+                ).toISOString()}
+              />{" "}
+              until{" "}
+              <Time
+                value={new Date(Date.parse(b.ends) - 86400000).toISOString()}
+              />
+            </p>
+          )}
           {b.renewable && approved && (
             <SponsorForm action="renew" id={id}>
               <input name="placement" type="hidden" value={b.id} />

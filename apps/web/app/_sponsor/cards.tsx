@@ -187,12 +187,17 @@ export function Preview({
 export async function Campaigns({
   review = false,
   page,
+  status = "",
 }: {
   review?: boolean;
   page: number;
+  status?: string;
 }) {
+  const query = ["APPROVED", "PENDING", "REJECTED"].includes(status)
+    ? "&status=" + status
+    : "";
   const result = await loadWorkflow<Card[]>(
-    "sponsorships?review=" + review + "&page=" + page,
+    "sponsorships?review=" + review + "&page=" + page + query,
   );
   return (
     <Shell title={review ? "Review sponsored cards" : "Sponsorships"}>
@@ -204,6 +209,21 @@ export async function Campaigns({
           <Link className="self-center underline" href="/pricing">
             Compare plans
           </Link>
+          <nav
+            aria-label="Review status"
+            className="flex w-full flex-wrap gap-4 text-sm"
+          >
+            {["", "APPROVED", "PENDING", "REJECTED"].map((s, i) => (
+              <Link
+                key={s}
+                className="underline aria-[current=page]:font-bold"
+                aria-current={s === status ? "page" : undefined}
+                href={s ? "?status=" + s : "/dashboard/sponsorships"}
+              >
+                {["All", "Approved", "In review", "Rejected"][i]}
+              </Link>
+            ))}
+          </nav>
         </div>
       )}
       {!result.ok ? (
@@ -219,9 +239,11 @@ export async function Campaigns({
             <Preview key={card.version} card={card} review={review} />
           ))}
           <nav className="flex gap-3 underline">
-            {page > 1 && <Link href={"?page=" + (page - 1)}>Previous</Link>}
+            {page > 1 && (
+              <Link href={"?page=" + (page - 1) + query}>Previous</Link>
+            )}
             {result.data.length === 20 && (
-              <Link href={"?page=" + (page + 1)}>Next</Link>
+              <Link href={"?page=" + (page + 1) + query}>Next</Link>
             )}
           </nav>
         </>

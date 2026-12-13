@@ -2,7 +2,8 @@ import { Campaigns } from "../../_sponsor/cards";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; status?: string }>;
 }) {
-  return <Campaigns page={Number((await searchParams).page) || 1} />;
+  const { page, status } = await searchParams;
+  return <Campaigns page={Math.max(1, Number(page) || 1)} status={status} />;
 }
