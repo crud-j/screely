@@ -3,6 +3,7 @@ import { Shell } from "../../../_workflow/shell";
 import { Editor, Preview, type Card } from "../../../_sponsor/cards";
 import { loadWorkflow } from "../../../_workflow/service";
 import { Bookings } from "../../../_sponsor/bookings";
+import { Report } from "../../../_sponsor/report";
 export default async function Page({
   params,
 }: {
@@ -20,6 +21,7 @@ export default async function Page({
   const current = data.data[0];
   return (
     <Shell title={current.name}>
+      <Report id={id} />
       <Bookings
         id={id}
         approved={data.data.some(

@@ -27,15 +27,31 @@ async def plans(db: Catalog) -> list[Row]:
 
 
 @router.get("/sponsorships")
-async def campaigns(db: Database, review: bool = False, page: Page = 1) -> list[Row]:
+async def campaigns(
+    db: Database,
+    review: bool = False,
+    page: Page = 1,
+    status: Literal["APPROVED", "PENDING", "REJECTED"] | None = None,
+) -> list[Row]:
     require_role(db, "moderator" if review else "developer")
     return rows(
         db,
         """SELECT * FROM sponsorship.cards WHERE own=:own
-        AND status<>'OLD' ORDER BY created_at DESC,version LIMIT 20 OFFSET :offset""",
+        AND status<>'OLD' AND status=coalesce(:status,status)
+        ORDER BY created_at DESC,version LIMIT 20 OFFSET :offset""",
+        status=status,
         own=not review,
         offset=(page - 1) * 20,
     )
+
+
+@router.get("/sponsorships/{cid}/report")
+async def report(db: Database, cid: UUID) -> Row:
+    require_role(db, "developer")
+    data = rows(db, "SELECT * FROM sponsorship.reports WHERE campaign=:cid", cid=cid)
+    if not data:
+        raise HTTPException(404, "Campaign unavailable.")
+    return data[0]
 
 
 @router.get("/sponsorships/{cid:uuid}")
