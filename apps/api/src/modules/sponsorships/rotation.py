@@ -1,5 +1,6 @@
 import hmac
 from collections.abc import Callable
+from contextlib import asynccontextmanager
 from secrets import randbelow
 from time import time
 from typing import Literal
@@ -10,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 
 from dependencies.limits import limit_catalog
+from modules.catalog.routes import open_catalog
 from modules.discovery.routes import Catalog, Row, rows
 from modules.sponsorships.simulation import Sandbox, sandbox
 
@@ -95,9 +97,10 @@ async def sponsored(request: Request, response: Response, env: Sandbox, db: Cata
 
 
 @router.post("/events", status_code=204)
-async def measure(request: Request, data: Event, env: Sandbox, db: Catalog) -> None:
+async def measure(request: Request, data: Event, env: Sandbox) -> None:
     ref = decode(data.reference, request.scope["env"].SIMULATOR_KEY, env)
-    db.scalar(
-        text("SELECT sponsorship.record_event(:did,:kind,:pid,:vid,:pos,:env)"),
-        {**ref.model_dump(), "kind": data.kind},
-    )
+    async with asynccontextmanager(open_catalog)(request) as db:
+        db.scalar(
+            text("SELECT sponsorship.record_event(:did,:kind,:pid,:vid,:pos,:env)"),
+            {**ref.model_dump(), "kind": data.kind},
+        )
