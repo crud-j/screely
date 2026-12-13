@@ -89,3 +89,5 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Landing page icons](12-change-records/2026-12-13_0513_landing-icons.md) covers the two header logos and the favicon.
 
 [Concealed zipper](12-change-records/2026-12-13_0542_concealed-zipper.md) covers the folding reveal and the return through the Screely logo.
+
+[Redesigned landing page on staging](12-change-records/2026-12-13_1144_landing-staging.md) records the PR #9 rollout, catalog test correction, hosted checks and rollback version.
