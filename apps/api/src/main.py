@@ -22,19 +22,6 @@ from modules.users.routes import router as users_router
 
 app = FastAPI(title="Screely API", version="0.1.0")
 logger = logging.getLogger(__name__)
-app.include_router(users_router)
-app.include_router(discovery_router)
-app.include_router(media_router)
-app.include_router(catalog_router)
-app.include_router(developers_router)
-app.include_router(submissions_router)
-app.include_router(ownership_router)
-app.include_router(notices_router)
-app.include_router(reservations_router)
-app.include_router(rotation_router)
-app.include_router(sponsorships_router)
-app.include_router(simulator_router)
-app.include_router(polar_router)
 
 
 class Health(BaseModel):
@@ -46,6 +33,22 @@ class Health(BaseModel):
 async def liveness(response: Response) -> Health:
     response.headers["Cache-Control"] = "no-store"
     return Health(status="ok")
+
+
+# Match the busiest public routes before walking the private workflow routers.
+app.include_router(catalog_router)
+app.include_router(rotation_router)
+app.include_router(sponsorships_router)
+app.include_router(users_router)
+app.include_router(discovery_router)
+app.include_router(media_router)
+app.include_router(developers_router)
+app.include_router(submissions_router)
+app.include_router(ownership_router)
+app.include_router(notices_router)
+app.include_router(reservations_router)
+app.include_router(simulator_router)
+app.include_router(polar_router)
 
 
 @app.get("/health/ready", response_model=Health, responses={503: {"model": Health}})
@@ -62,3 +65,8 @@ async def readiness(request: Request, response: Response) -> Health:
 
     response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return Health(status="unavailable")
+
+
+# Resolving the final route builds FastAPI's lazy dependency and validation
+# contexts in the Python Worker snapshot, without opening a database connection.
+app.url_path_for("readiness")
