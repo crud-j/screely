@@ -3,7 +3,8 @@ from collections import deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
-from typing import Any, Protocol
+from dataclasses import dataclass
+from typing import Any, LiteralString, Protocol
 
 from pg8000 import dbapi  # type: ignore[import-untyped]
 from sqlalchemy import Connection, create_engine
@@ -60,7 +61,7 @@ async def database_turn(timeout: float = 5.0) -> AsyncIterator[None]:
         if _queue[0] is not token:
             async with asyncio.timeout(timeout):
                 while _queue[0] is not token:
-                    await asyncio.sleep(0.05 if _queue[1] is token else 0.15)
+                    await asyncio.sleep(0.01 if _queue[1] is token else 0.04)
         yield
     finally:
         _queue.remove(token)
@@ -75,3 +76,57 @@ async def transaction(binding: HyperdriveBinding) -> AsyncIterator[Connection]:
                 yield connection
         finally:
             _binding.reset(token)
+
+
+@dataclass(eq=False)
+class _Read:
+    statement: LiteralString
+    result: list[dict[str, Any]] | None = None
+
+
+# Only fixed public statements can join the same in-flight database read. Never
+# share a Future, connection, credentials, actor data or a completed response.
+_pending: dict[tuple[str, str, str, str], list[_Read]] = {}
+
+
+async def catalog_query(
+    binding: HyperdriveBinding, statement: LiteralString
+) -> list[dict[str, Any]]:
+    key = (binding.host, str(binding.port), binding.database, binding.user)
+    pending = _pending.setdefault(key, [])
+    read = _Read(statement)
+    pending.append(read)
+    try:
+        async with database_turn():
+            if read.result is None:
+                token = _binding.set(binding)
+                try:
+                    connection = _connect()
+                    try:
+                        connection.autocommit = True
+                        # Include arrivals during connection setup. The snapshot closes
+                        # before execution so a later request never sees an earlier read.
+                        batch = [r for r in pending if r.result is None]
+                        statements = list(dict.fromkeys(r.statement for r in batch))
+                        columns = ", ".join(
+                            "(SELECT coalesce(json_agg(q), '[]'::json) FROM (" + s + ") q)"
+                            for s in statements
+                        )
+                        cursor = connection.cursor()
+                        cursor.execute("SET LOCAL ROLE screely_catalog_reader; SELECT " + columns)
+                        results = dict(zip(statements, cursor.fetchone(), strict=True))
+                        for item in batch:
+                            item.result = results[item.statement]
+                    finally:
+                        connection.close()
+                except dbapi.Error as error:
+                    raise OSError("Catalog read failed") from error
+                finally:
+                    _binding.reset(token)
+        if read.result is None:
+            raise OSError("Missing database result")
+        return read.result
+    finally:
+        pending.remove(read)
+        if not pending:
+            del _pending[key]

@@ -54,9 +54,11 @@ async def as_actor(request: Request, actor: UUID) -> AsyncIterator[Connection]:
     env = request.scope["env"]
     try:
         async with transaction(env.HYPERDRIVE) as db:
-            db.execute(text("SET LOCAL ROLE screely_workflow"))
             db.execute(
-                text("SELECT set_config('request.jwt.claim.sub', :actor, true)"),
+                text(
+                    "SELECT set_config('role','screely_workflow',true), "
+                    "set_config('request.jwt.claim.sub', :actor, true)"
+                ),
                 {"actor": str(actor)},
             )
             yield db

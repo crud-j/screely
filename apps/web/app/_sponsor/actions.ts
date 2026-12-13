@@ -23,11 +23,12 @@ export async function sponsorAction(
       body = {};
       dest = "/dashboard/notifications";
       break;
+    case "polar":
     case "checkout":
     case "cancel":
       if (!id || !uuid.test(v("placement"))) return "Invalid placement.";
       path = "placements/" + v("placement") + "/" + action;
-      body = action === "checkout" ? { key: v("key") } : {};
+      body = action !== "cancel" ? { key: v("key") } : {};
       dest = "/dashboard/subscriptions";
       break;
     case "change-plan":
@@ -108,5 +109,11 @@ export async function sponsorAction(
       : "Check the details and try again.";
   }
   if (action === "card") dest += "/" + (await response.json()).id;
+  if (action === "polar") {
+    const { url } = await response.json();
+    if (typeof url !== "string" || !url.startsWith("https://sandbox.polar.sh/"))
+      return "The test checkout link was invalid.";
+    redirect(url);
+  }
   redirect(dest);
 }

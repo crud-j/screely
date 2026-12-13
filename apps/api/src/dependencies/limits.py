@@ -9,25 +9,26 @@ from modules.developers.access import Actor
 
 
 async def allowed(binding: Any, key: str) -> bool:
-    from js import Object  # type: ignore[import-not-found]  # Provided by workerd.
-    from pyodide.ffi import to_js
-
-    result = await binding.limit(to_js({"key": key}, dict_converter=Object.fromEntries))
-    return bool(result.success)
+    stub = binding.get(binding.idFromName(key))
+    return bool(await stub.admit(30 if key.startswith("write:") else 120))
 
 
 async def enforce(binding: Any, key: str) -> None:
     headers = {"Cache-Control": "private, no-store", "Retry-After": "60"}
+    try:
+        admitted = binding is not None and await allowed(binding, key)
+    except Exception as error:
+        raise HTTPException(503, "Request limit unavailable.", headers=headers) from error
     if binding is None:
         raise HTTPException(503, "Request limit unavailable.", headers=headers)
-    if not await allowed(binding, key):
+    if not admitted:
         raise HTTPException(429, "Too many requests.", headers=headers)
 
 
 async def limit_write(request: Request, actor: Actor) -> None:
     # Share the budget across all private mutations, including new claims and retries.
-    binding = getattr(request.scope.get("env"), "SENSITIVE_WRITES", None)
-    await enforce(binding, str(actor))
+    binding = getattr(request.scope.get("env"), "REQUEST_LIMITS", None)
+    await enforce(binding, "write:" + str(actor))
 
 
 async def limit_catalog(request: Request) -> None:
@@ -36,7 +37,7 @@ async def limit_catalog(request: Request) -> None:
     # and never send a raw visitor address to the counter.
     source = request.headers.get("cf-connecting-ip", "local")
     digest = hmac.digest(env.SIMULATOR_KEY.encode(), b"catalog:" + source.encode(), "sha256")
-    await enforce(getattr(env, "SPONSORED_TRAFFIC", None), request.method + ":" + digest.hex())
+    await enforce(getattr(env, "REQUEST_LIMITS", None), request.method + ":" + digest.hex())
 
 
 write_limit = Depends(limit_write)

@@ -47,6 +47,22 @@ export default async function Subscriptions({
                   Order {b.order_id} · {b.payment_status}
                 </p>
               )}
+              {b.polar && b.status === "PROCESSING" && (
+                <Link
+                  className={button}
+                  href={
+                    "/dashboard/sponsorships/" +
+                    b.campaign +
+                    "/checkout?placement=" +
+                    b.id
+                  }
+                >
+                  Resume Polar checkout
+                </Link>
+              )}
+              {b.refund_pending && !b.refunded_at && (
+                <p>Polar sandbox refund requested. Awaiting confirmation.</p>
+              )}
               {b.refunded_at && (
                 <p>
                   Full refund confirmed <Time value={b.refunded_at} />
@@ -68,7 +84,7 @@ export default async function Subscriptions({
                   >
                     {b.payment_status === "DECLINED"
                       ? "Retry payment"
-                      : "Simulate checkout"}
+                      : "Test checkout"}
                   </Link>
                 </>
               )}

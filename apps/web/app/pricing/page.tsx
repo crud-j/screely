@@ -25,7 +25,7 @@ export default async function Pricing() {
             <h2 className="text-xl font-semibold">{p.plan}</h2>
             <p>
               <strong className="text-4xl">${p.cents / 100}</strong>{" "}
-              {p.currency} / month
+              {p.currency} / reserved month
             </p>
             <p>Rotation weight {p.weight}×</p>
           </article>
@@ -40,7 +40,8 @@ export default async function Pricing() {
       )}
       <p>
         Weights affect selection and order. No position or impression count is
-        guaranteed. Test checkout only.
+        guaranteed. Pay within 24 hours of approval and reservation. Each
+        renewal requires a new booking. Test checkout only.
       </p>
     </main>
   );

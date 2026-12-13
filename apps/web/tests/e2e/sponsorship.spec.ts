@@ -148,7 +148,7 @@ INSERT INTO public.apps(slug,name,summary,description,status,published_at) VALUE
       .slice(0, 16);
     await page.getByLabel("Start in your local time").fill(localDate);
     await page.getByRole("button", { name: "Reserve dates" }).click();
-    await page.getByRole("link", { name: "Simulate checkout" }).click();
+    await page.getByRole("link", { name: "Test checkout" }).click();
     await page
       .getByRole("button", { name: "Submit simulated payment" })
       .click();

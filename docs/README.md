@@ -1,5 +1,11 @@
 # Screely documentation
 
+[Phase 3A shared limits, read performance and Polar sandbox](12-change-records/2026-12-13_1758_phase3a-reliability.md)
+
+[Phase 3A reliability and Polar sandbox design](3-architecture/TDD_PHASE_3A_RELIABILITY_2026-12-13.md)
+
+[Phase 3A local plan review and verification](12-change-records/2026-12-13_1701_phase3a-local-review.md)
+
 [Sponsored-event validation and staging burst check](12-change-records/2026-12-13_1558_burst-limit-verification.md)
 
 [Phase 3A release rehearsal](12-change-records/2026-12-13_1417_rehearsal.md)

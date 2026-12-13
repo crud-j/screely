@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import text
 
@@ -40,8 +40,20 @@ def booking(db: Database, pid: UUID) -> Row:
 
 
 @router.get("/placements/{pid}")
-async def placement(db: Database, pid: UUID) -> Row:
-    return booking(db, pid)
+async def placement(db: Database, pid: UUID, request: Request) -> Row:
+    from modules.sponsorships.polar import configured
+
+    item = booking(db, pid)
+    item["polar_enabled"] = configured(request.scope["env"])
+    item["polar_pending"] = bool(
+        db.scalar(
+            text(
+                "SELECT 1 FROM sponsorship.polar_ledger WHERE placement=:id AND status='PROCESSING'"
+            ),
+            {"id": pid},
+        )
+    )
+    return item
 
 
 @router.get("/sponsorships/{cid}/reservations")

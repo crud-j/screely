@@ -1,13 +1,14 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import Field
 from sqlalchemy import text
 
 from dependencies.limits import write_limit
+from modules.catalog.routes import public_read
 from modules.developers.access import Database, SlugInput, require_role
-from modules.discovery.routes import Catalog, Row, rows
+from modules.discovery.routes import Row, rows
 from modules.submissions.routes import Decision
 
 router = APIRouter(prefix="/api/v1", tags=["sponsorships"])
@@ -21,9 +22,10 @@ class Card(SlugInput):
 
 
 @router.get("/pricing-plans")
-async def plans(db: Catalog) -> list[Row]:
-    return rows(
-        db, "SELECT plan,cents,currency,weight FROM sponsorship.pricing_plans ORDER BY cents"
+async def plans(request: Request, response: Response) -> list[Row]:
+    response.headers["Cache-Control"] = "no-store"
+    return await public_read(
+        request, "SELECT plan,cents,currency,weight FROM sponsorship.pricing_plans ORDER BY cents"
     )
 
 

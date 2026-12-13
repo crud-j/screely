@@ -123,7 +123,10 @@ async def order(db: Database, oid: UUID, env: Sandbox) -> Row:
 async def subscriptions(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
     return rows(
         db,
-        """SELECT * FROM sponsorship.receipts WHERE environment IS NULL OR environment=:env
+        """SELECT r.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+        FROM sponsorship.receipts r
+        LEFT JOIN sponsorship.polar_ledger p ON p.attempt=r.attempt
+        WHERE environment IS NULL OR environment=:env
        ORDER BY starts DESC,id LIMIT 20 OFFSET :offset""",
         env=env,
         offset=20 * (page - 1),
@@ -146,7 +149,12 @@ async def stop(db: Database, cid: UUID) -> Row:
 
 
 @router.post("/placements/{pid}/cancel", dependencies=[write_limit])
-async def cancel(db: Database, pid: UUID) -> Row:
+async def cancel(db: Database, pid: UUID, env: Sandbox) -> Row:
+    if db.scalar(
+        text("SELECT sponsorship.request_polar_refund(:pid,null,null,:env)"),
+        {"pid": pid, "env": env},
+    ):
+        return {"status": "REFUND_PENDING"}
     status = db.scalar(text("SELECT sponsorship.cancel_term(:id,null,null)"), {"id": pid})
     if not status:
         raise HTTPException(409, "Check your payment status before cancelling.")
@@ -158,7 +166,10 @@ async def payments(db: Database, env: Sandbox, page: Page = 1) -> list[Row]:
     require_role(db, "administrator")
     return rows(
         db,
-        """SELECT * FROM sponsorship.admin_payments WHERE environment=:env
+        """SELECT a.*,p.attempt IS NOT NULL AS polar,p.refund_pending
+        FROM sponsorship.admin_payments a
+        LEFT JOIN sponsorship.polar_ledger p ON p.attempt=a.id
+        WHERE a.environment=:env
       ORDER BY created_at DESC,id LIMIT 20 OFFSET :offset""",
         env=env,
         offset=(page - 1) * 20,
@@ -201,6 +212,11 @@ async def simulate(
 @router.post("/admin/payments/{attempt}/refund", dependencies=[write_limit])
 async def refund(db: Database, attempt: UUID, data: Refund, env: Sandbox) -> Row:
     require_role(db, "administrator")
+    if db.scalar(
+        text("SELECT sponsorship.request_polar_refund(null,:id,:reason,:env)"),
+        {"id": attempt, "reason": data.reason, "env": env},
+    ):
+        return {"ok": True, "pending": True}
     return changed(
         db.scalar(
             text("""SELECT sponsorship.cancel_term(null,id,:reason)

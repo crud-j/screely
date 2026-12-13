@@ -11,8 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import text
 
 from dependencies.limits import limit_catalog
-from modules.catalog.routes import open_catalog
-from modules.discovery.routes import Catalog, Row, rows
+from modules.catalog.routes import open_catalog, public_read
+from modules.discovery.routes import Row
 from modules.sponsorships.simulation import Sandbox, sandbox
 
 router = APIRouter(
@@ -72,11 +72,15 @@ def decode(token: str, key: str, env: str) -> Display:
 
 
 @router.get("")
-async def sponsored(request: Request, response: Response, env: Sandbox, db: Catalog) -> list[Row]:
+async def sponsored(request: Request, response: Response, env: Sandbox) -> list[Row]:
     response.headers["Cache-Control"] = "private, no-store"
-    pool = rows(
-        db, "SELECT * FROM sponsorship.active_cards WHERE environment=:env LIMIT 9", env=env
-    )
+    # Select only a constant query, never interpolate a request parameter.
+    statements = {
+        "local-db": "SELECT * FROM sponsorship.active_cards WHERE environment='local-db' LIMIT 9",
+        "staging": "SELECT * FROM sponsorship.active_cards WHERE environment='staging' LIMIT 9",
+        "ci": "SELECT * FROM sponsorship.active_cards WHERE environment='ci' LIMIT 9",
+    }
+    pool = await public_read(request, statements[env])
     result = []
     for i, card in enumerate(draw(pool), 1):
         ref = Display(

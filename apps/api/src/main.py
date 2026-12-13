@@ -3,16 +3,16 @@ from typing import Literal
 
 from fastapi import FastAPI, Request, Response, status
 from pydantic import BaseModel
-from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from database.hyperdrive import transaction
+from database.hyperdrive import catalog_query
 from modules.catalog.routes import router as catalog_router
 from modules.developers.routes import router as developers_router
 from modules.discovery.routes import router as discovery_router
 from modules.media.routes import router as media_router
 from modules.ownership.routes import router as ownership_router
 from modules.sponsorships.notices import router as notices_router
+from modules.sponsorships.polar import router as polar_router
 from modules.sponsorships.reservations import router as reservations_router
 from modules.sponsorships.rotation import router as rotation_router
 from modules.sponsorships.routes import router as sponsorships_router
@@ -34,6 +34,7 @@ app.include_router(reservations_router)
 app.include_router(rotation_router)
 app.include_router(sponsorships_router)
 app.include_router(simulator_router)
+app.include_router(polar_router)
 
 
 class Health(BaseModel):
@@ -54,9 +55,8 @@ async def readiness(request: Request, response: Response) -> Health:
     binding = getattr(env, "HYPERDRIVE", None)
     if binding is not None:
         try:
-            async with transaction(binding) as db:
-                if db.scalar(text("SELECT 1")) == 1:
-                    return Health(status="ok")
+            if await catalog_query(binding, "SELECT 1 AS ready") == [{"ready": 1}]:
+                return Health(status="ok")
         except (SQLAlchemyError, OSError, ValueError):
             logger.warning("Database readiness probe failed")
 
