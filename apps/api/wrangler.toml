@@ -23,6 +23,18 @@ name = "screely-api-local-db"
 [env.local-db.vars]
 SCREELY_ENV = "local-db"
 
+[env.local-db.triggers]
+crons = ["*/5 * * * *"]
+
+[[env.local-db.queues.producers]]
+binding = "NOTICES"
+queue = "screely-notices-local"
+
+[[env.local-db.queues.consumers]]
+queue = "screely-notices-local"
+max_batch_size = 5
+max_batch_timeout = 2
+
 [[env.local-db.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "00000000000000000000000000000000"
@@ -34,6 +46,18 @@ bucket_name = "screely-screenshots-local"
 [env.staging]
 name = "screely-api-staging"
 workers_dev = true
+
+[env.staging.triggers]
+crons = ["*/5 * * * *"]
+
+[[env.staging.queues.producers]]
+binding = "NOTICES"
+queue = "screely-notices-staging"
+
+[[env.staging.queues.consumers]]
+queue = "screely-notices-staging"
+max_batch_size = 5
+max_batch_timeout = 5
 
 # Keep the synchronous PostgreSQL round trips near Supabase Tokyo.
 [env.staging.placement]
