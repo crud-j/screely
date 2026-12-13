@@ -67,3 +67,25 @@ The [public catalog staging rollout](12-change-records/2026-12-12_2121_staging-p
 [Footer video byte ranges](12-change-records/2026-12-13_0114_footer-video-ranges.md) records the media request handling for Safari compatibility.
 
 [Footer video on staging](12-change-records/2026-12-13_0119_footer-video-staging.md) records the live playback and byte-range checks.
+
+[Footer GIF](12-change-records/2026-12-13_0135_footer-gif.md) records the return to the animated GIF.
+
+[Landing hero design](3-architecture/TDD_LANDING_HERO_2026-12-13.md) and [homepage QA](08-testing/LANDING_HERO_QA_2026-12-13.md).
+
+[Landing hero and gallery theme](12-change-records/2026-12-13_0250_landing-hero.md) records the local implementation and verification.
+
+[Landing zipper design](3-architecture/TDD_LANDING_ZIPPER_2026-12-13.md) covers the black introduction and khaki screen library.
+
+[Landing zipper verification](12-change-records/2026-12-13_0348_landing-zipper.md) records the responsive layout, gesture checks and Worker results.
+
+[Seven-section introduction](3-architecture/TDD_LANDING_STORY_2026-12-13.md) records the storyboard, interactions and image sources.
+
+[Landing story verification](12-change-records/2026-12-13_0429_landing-story.md) covers the responsive frames, browser checks and local Worker.
+
+[Fitted black footer](12-change-records/2026-12-13_0438_black-footer.md) records the introduction spacing and library checks.
+
+[Transparent credits](12-change-records/2026-12-13_0447_footer-credits.md) covers the artwork overlay and mobile layout.
+
+[Landing page icons](12-change-records/2026-12-13_0513_landing-icons.md) covers the two header logos and the favicon.
+
+[Concealed zipper](12-change-records/2026-12-13_0542_concealed-zipper.md) covers the folding reveal and the return through the Screely logo.

@@ -1,0 +1,422 @@
+.chapter {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding: var(--bar) 5vw 4svh var(--left);
+  overflow: clip;
+  gap: 1vw;
+}
+.text {
+  position: relative;
+  z-index: 1;
+  transform: translateY(calc(var(--enter) * 9svh));
+}
+.text p {
+  text-wrap: balance;
+  max-width: 16.5em;
+  margin-bottom: var(--gap);
+}
+.folder,
+.editor,
+.lineup {
+  flex: none;
+  width: min(40vw, 81svh);
+  aspect-ratio: 1;
+  position: relative;
+  user-select: none;
+}
+.collection .folder {
+  transform: perspective(110svh) rotateY(-8deg) rotateZ(9deg)
+    translateY(calc(var(--enter) * 16svh));
+}
+.back,
+.front {
+  position: absolute;
+  inset: auto 6% 1% 2%;
+  height: 45%;
+  background: linear-gradient(145deg, #171615, #3c352f 70%, #0c0c0c);
+  border-radius: 4% / 9%;
+  box-shadow:
+    0 0 0 2px #cfb59d,
+    inset 0 1px 9px #ffebce8a,
+    0 16px 40px #0009;
+}
+.back {
+  transform: skewX(-6deg) translate(5%, -9%);
+}
+.leftCard,
+.centerCard,
+.rightCard {
+  position: absolute;
+  width: 32%;
+  left: 34%;
+  top: 22%;
+  transition: translate 0.55s cubic-bezier(0.2, 0.72, 0.3, 1);
+}
+.leftCard {
+  transform: translateX(calc(-90% + var(--enter) * 80%)) rotate(-19deg);
+  top: 28%;
+}
+.rightCard {
+  transform: translateX(calc(89% - var(--enter) * 80%)) rotate(5deg);
+  top: 26%;
+}
+.centerCard {
+  transform: translateY(calc(-22% + var(--enter) * 36%)) rotate(7deg);
+}
+.centerCard span {
+  position: absolute;
+  right: -5%;
+  top: -2%;
+  border-radius: 50%;
+  background: var(--ivory);
+  color: black;
+  padding: 0.5em;
+  font-size: clamp(15px, 1.8vw, 35px);
+  box-shadow: 0 2px 8px #0004;
+}
+.folder[data-saved="true"] .centerCard {
+  translate: 0 28%;
+}
+.front {
+  transform: skewX(7deg);
+  background: linear-gradient(112deg, #eee2da39, #171719b8 45%, #372c23a6);
+  backdrop-filter: blur(14px) saturate(0.65);
+  box-shadow:
+    inset 0 0 3px #f9edda,
+    inset 0 -8px 15px #fdeacc55,
+    inset 3px 0 5px #ffffff54,
+    0 1px 2px #fce4cb;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 8%;
+  font-size: clamp(17px, 1.75vw, 42px);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  text-shadow: 0 1px 4px black;
+}
+.front button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  max-width: 100%;
+  min-height: 40px;
+}
+.front button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.front svg {
+  flex: none;
+}
+.front small {
+  font-size: 0.72em;
+  color: #eee;
+  font-weight: 450;
+}
+.front input {
+  width: 100%;
+  padding: 3px;
+  border-bottom: 1px solid white;
+}
+.creator {
+  flex-direction: row-reverse;
+  padding-right: 4vw;
+}
+.creator .text {
+  width: 41%;
+  flex: 1;
+}
+.creator .text h2 {
+  font-size: min(4.87vw, 10svh);
+}
+.creator .text > div {
+  justify-content: start;
+  gap: 3.3vw;
+  margin-top: var(--gap);
+}
+.creator .text button {
+  font-size: var(--body);
+  padding: 0.4em 0;
+}
+.creator p {
+  min-height: 4.1em;
+  max-width: 20em;
+  margin-bottom: 0;
+}
+.editor {
+  width: min(40vw, 81svh);
+}
+.ghost,
+.canvas {
+  position: absolute;
+  width: 42%;
+  top: 4%;
+  left: 26%;
+  transform: perspective(90svh) rotateY(16deg) rotateZ(-10deg) skewY(9deg)
+    translateY(calc(var(--enter) * 19svh));
+}
+.ghost {
+  left: 7%;
+  top: 12%;
+  filter: grayscale(1) brightness(0.6);
+  opacity: 0.42;
+}
+.ghost::after {
+  position: absolute;
+  content: "";
+  inset: 11% 7% 48%;
+  border: 1px solid #fff;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 7%,
+      #eee5 7.2%,
+      transparent 7.5%
+    ),
+    #191919bb;
+}
+.selection {
+  --top: 13%;
+  position: absolute;
+  inset: var(--top) 9% auto;
+  aspect-ratio: 1;
+  transform: translate(
+    calc(14% + var(--enter) * 50%),
+    calc(-13% - var(--enter) * 33%)
+  );
+  outline: 2px solid #74a6ff;
+  filter: drop-shadow(-6px 12px 12px #0006);
+}
+.editor[data-example="fitness"] .selection {
+  --top: 14%;
+}
+.cutout {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cutout > div {
+  position: absolute;
+  inset-inline: -10.9756%;
+  top: calc(var(--top) * -2.56);
+}
+.selection i {
+  position: absolute;
+  inset: -4px auto auto -4px;
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border: 1px solid #3676ff;
+}
+.selection i:nth-of-type(even) {
+  left: auto;
+  right: -4px;
+}
+.selection i:nth-of-type(n + 3) {
+  top: auto;
+  bottom: -4px;
+}
+.selection svg {
+  position: absolute;
+  left: 100%;
+  top: 100%;
+}
+.palette {
+  display: grid;
+  gap: 7px;
+  position: absolute;
+  top: 18%;
+  left: 82%;
+  width: 6%;
+}
+.palette span {
+  border: 1px solid #ffffff85;
+  border-radius: 21%;
+  aspect-ratio: 1;
+}
+.submit .text h2 {
+  font-size: min(4.3vw, 9.05svh);
+}
+.submit .text p {
+  font-size: clamp(15px, 1.48vw, 33px);
+  max-width: 23em;
+}
+.lineup {
+  width: min(44vw, 85svh);
+}
+.lineup::before {
+  content: "";
+  position: absolute;
+  inset: 82% 0 -4%;
+  background: radial-gradient(ellipse, #c0f78359, transparent 68%);
+  transform: translateY(calc(var(--enter) * 80%));
+}
+.lineup > div {
+  position: absolute;
+  top: 1%;
+  left: 31%;
+  width: 36%;
+}
+.lineup > div:nth-child(1) {
+  transform: translate(calc((var(--enter) - 1) * 76%), 12%)
+    rotate(calc((var(--enter) - 1) * 9deg)) scale(0.89);
+}
+.lineup > div:nth-child(2) {
+  transform: translate(calc((1 - var(--enter)) * 76%), 12%)
+    rotate(calc((1 - var(--enter)) * 9deg)) scale(0.89);
+}
+.lineup > div:nth-child(3) {
+  transform: translateY(calc(var(--enter) * 18%));
+}
+.lineup > img {
+  position: absolute;
+  bottom: 4%;
+  width: 25%;
+  left: 36.5%;
+  border-radius: 24%;
+  transform: perspective(200px) rotateX(14deg) rotateZ(9deg)
+    translateY(calc(var(--enter) * 98%));
+  box-shadow: 0 8px 16px #000b;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 650px) and (min-height: 550px) {
+  .chapter {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: var(--bar) 10px 3svh calc(var(--seam-left) + 10px);
+    gap: 4svh;
+  }
+  .chapter .text {
+    width: 100%;
+    flex: none;
+  }
+  .chapter .text h2 {
+    font-size: var(--title);
+  }
+  .chapter .text p {
+    font-size: var(--body);
+    margin: 2svh auto var(--gap);
+  }
+  .folder,
+  .editor,
+  .lineup {
+    width: min(76vw, 47svh);
+    margin-left: 4vw;
+  }
+  .creator .text > div {
+    justify-content: center;
+    gap: 5vw;
+  }
+  .creator .text p {
+    margin-bottom: 0;
+  }
+  .creator {
+    gap: 0;
+  }
+  .chapter.submit .text h2 {
+    font-size: min(8.7vw, 5.5svh);
+  }
+  .lineup {
+    width: min(82vw, 48svh);
+  }
+}
+@media (orientation: landscape) and (max-height: 630px) {
+  .chapter {
+    padding-block: var(--bar) 2svh;
+  }
+  .folder,
+  .editor,
+  .lineup {
+    max-width: 74svh;
+  }
+  .submit .text p {
+    font-size: 13px;
+  }
+  .creator .text h2 {
+    font-size: 4.4vw;
+  }
+}
+
+.chapter.finale {
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: center;
+  padding: var(--bar) 0 0;
+  gap: 0;
+}
+.finale .text {
+  margin-block: auto;
+  padding: 2svh 12px 0;
+}
+.finale .text h2 {
+  font-size: min(7.3vw, 13.8svh);
+}
+.finale h2 span {
+  color: var(--ivory);
+}
+.finale .text p {
+  font-size: clamp(16px, min(2.12vw, 4.1svh), 46px);
+  max-width: none;
+  margin: 0.55em auto 1.1em;
+}
+.finale .text button {
+  font-size: clamp(15px, min(1.7vw, 3.3svh), 40px);
+}
+.finale img {
+  width: 100%;
+  height: auto;
+  /* Let the headline overlap just the empty sky above the lettering. */
+  margin-top: -15%;
+  mask-image: linear-gradient(transparent, #000 43%);
+  transform: translateY(calc(var(--enter) * 20%));
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 650px) and (min-height: 550px) {
+  .finale .text h2 {
+    font-size: min(13.8vw, 10svh);
+  }
+  .finale h2 span {
+    display: block;
+  }
+  .finale img {
+    margin-top: 0;
+  }
+  .finale .text p {
+    font-size: clamp(16px, 4.6vw, 22px);
+    margin: 0.85em auto 1.4em;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .finale .text {
+    padding-top: min(8svh, 60px);
+  }
+  .finale .text button {
+    font-size: clamp(14px, 4vw, 17px);
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .finale .text h2 {
+    font-size: 10svh;
+  }
+  .finale .text p {
+    margin: 0.3em auto 0.6em;
+    font-size: 14px;
+  }
+}
+@media (min-width: 640px) and (orientation: landscape) and (max-height: 540px) {
+  .finale img {
+    margin-top: -16.5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder .centerCard {
+    transition: none;
+  }
+}
